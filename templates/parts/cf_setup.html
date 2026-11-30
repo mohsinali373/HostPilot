@@ -1,0 +1,94 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>Cloudflare Domain Setup</h1><p>Add domains to Cloudflare, assign DNS records and enable Always HTTPS, HSTS &amp; TLS 1.3.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Setup Queue</span><span class="stat-v accent" id="cf-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="cf-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Configured</span><span class="stat-v ok" id="cf-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Failed</span><span class="stat-v danger" id="cf-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="cf-status">Ready.</span><span class="pct" id="cf-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="cf-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="cf-start">Start Cloudflare Setup</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="cf_setup" disabled>Abort</button>
+{% endmacro %}
+
+{% macro account() %}
+  <div class="subcard">
+    <span class="subcard-title">Cloudflare Account</span>
+    <select id="cf-account" class="select"></select>
+    <span class="subcard-title mt">Default Server IP</span>
+    <input id="cf-ip" class="input" placeholder="e.g. 203.0.113.10" />
+  </div>
+{% endmacro %}
+
+{% macro template() %}
+  <div class="subcard">
+    <div class="queue-head compact"><span class="subcard-title">DNS Record Template</span>
+      <div class="row-gap">
+        <button class="btn btn-xs" data-act="dns-tpl-add">Add</button>
+        <button class="btn btn-xs" data-act="dns-tpl-del">Delete</button>
+        <button class="btn btn-xs" data-act="dns-tpl-reset">Reset</button>
+      </div>
+    </div>
+    <div class="table-wrap short">
+      <table id="dns-tpl-table"><thead><tr><th>Type</th><th>Name</th><th>Content</th><th>Proxy</th><th>Prio</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Domains to Configure</h3><span class="muted" id="cf-qcount">0 domains</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="cf-domains">Import</button>
+    <button class="btn btn-sm" data-paste="cf-domains">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="cf-domains">Clear</button>
+  </div>
+  <textarea id="cf-domains" class="mono" spellcheck="false" placeholder="# domain optional-ip per line"></textarea>
+{% endmacro %}
+
+{% macro fetchzone() %}
+  <div class="subcard fetch-zone-card">
+    <span class="subcard-title">Fetch / Manage Zones from Account</span>
+    <div class="row-gap wrap">
+      <button class="btn btn-sm" data-act="cf-fetch-zones">Fetch Domains from CF</button>
+      <select id="cf-zone-filter" class="select sm">
+        <option>All Statuses</option><option>active</option><option>pending</option><option>moved</option><option>other</option>
+      </select>
+      <button class="btn btn-sm" data-act="cf-load-selected">Load Selected</button>
+      <button class="btn btn-sm" data-act="cf-load-all">Load All</button>
+      <button class="btn btn-sm danger-text" data-act="cf-delete-selected">Delete Selected</button>
+    </div>
+    <span class="muted" id="cf-zone-info">Showing 0 domain(s) | 0 selected</span>
+    <div class="table-wrap short">
+      <table id="cf-zones-table"><thead><tr><th class="chk"><input type="checkbox" id="cf-zone-all"></th><th>#</th><th>Domain</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Setup Results &amp; Nameservers</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="cf_setup">View Summary</button><button class="btn btn-sm" data-export="cf_setup">Export CSV</button></div></div>
+    <div class="table-wrap">
+      <table id="cf-table"><thead><tr><th>#</th><th>Domain</th><th>IP</th><th>Status</th><th>NS 1</th><th>NS 2</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="cf">Clear</button></div>
+    <div class="console mono" id="cf-console"></div>
+  </div>
+{% endmacro %}

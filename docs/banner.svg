@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="HostPilot: run every server, domain and site from one place">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a271b"/><stop offset="1" stop-color="#160e09"/></linearGradient>
+    <radialGradient id="glowA" cx="12%" cy="0%" r="60%"><stop offset="0" stop-color="#f5843f" stop-opacity=".45"/><stop offset="1" stop-color="#f5843f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowB" cx="84%" cy="78%" r="55%"><stop offset="0" stop-color="#f5843f" stop-opacity=".30"/><stop offset="1" stop-color="#f5843f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa060"/><stop offset=".45" stop-color="#e8692a"/><stop offset="1" stop-color="#b9461a"/></linearGradient>
+  </defs>
+  <rect width="1280" height="420" rx="28" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="28" fill="url(#glowA)"/>
+  <rect width="1280" height="420" rx="28" fill="url(#glowB)"/>
+  <g fill="none" stroke="#ffb27a" stroke-opacity=".12" stroke-width="1.5">
+    <circle cx="1040" cy="210" r="90"/><circle cx="1040" cy="210" r="140"/><circle cx="1040" cy="210" r="190"/><circle cx="1040" cy="210" r="240"/>
+  </g>
+  <g transform="translate(72 74)">
+    <rect width="76" height="76" rx="22" fill="url(#tile)"/>
+    <g transform="translate(14 14) scale(2)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/>
+    </g>
+  </g>
+  <text x="170" y="112" font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#fff6ea">HostPilot</text>
+  <text x="172" y="142" font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#e9d7c3" fill-opacity=".75">Created by Mohsin Ali</text>
+  <text x="72" y="232" font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#fff6ea">Run every server, domain and site</text>
+  <text x="72" y="284" font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#ffb27a">from one place.</text>
+  <g font-family="Outfit, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#ffd2ad">
+    <rect x="72" y="320" width="132" height="38" rx="19" fill="#ffffff" fill-opacity=".07" stroke="#ffb27a" stroke-opacity=".25"/><text x="138" y="345" text-anchor="middle">Cloudflare</text>
+    <rect x="216" y="320" width="148" height="38" rx="19" fill="#ffffff" fill-opacity=".07" stroke="#ffb27a" stroke-opacity=".25"/><text x="290" y="345" text-anchor="middle">WHM / cPanel</text>
+    <rect x="376" y="320" width="132" height="38" rx="19" fill="#ffffff" fill-opacity=".07" stroke="#ffb27a" stroke-opacity=".25"/><text x="442" y="345" text-anchor="middle">WordPress</text>
+    <rect x="520" y="320" width="176" height="38" rx="19" fill="#ffffff" fill-opacity=".07" stroke="#ffb27a" stroke-opacity=".25"/><text x="608" y="345" text-anchor="middle">20 tools · 1 dashboard</text>
+  </g>
+  <svg x="900" y="60" width="300" height="273" viewBox="0 0 220 200">
+          <defs>
+            <radialGradient id="fxFur" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffc590"/><stop offset=".42" stop-color="#f5843f"/><stop offset=".82" stop-color="#d95b1f"/><stop offset="1" stop-color="#b0451a"/></radialGradient>
+            <radialGradient id="fxPaw" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb57a"/><stop offset=".6" stop-color="#ec7232"/><stop offset="1" stop-color="#c2521c"/></radialGradient>
+            <radialGradient id="fxMuz" cx="42%" cy="28%" r="80%"><stop offset="0" stop-color="#fffdf8"/><stop offset=".7" stop-color="#fbe9d6"/><stop offset="1" stop-color="#efcfae"/></radialGradient>
+            <radialGradient id="fxEar" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#ffe1c8"/><stop offset="1" stop-color="#f3aa7c"/></radialGradient>
+            <radialGradient id="fxLens" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#fff1dc"/><stop offset=".38" stop-color="#ffb27a"/><stop offset="1" stop-color="#b9461a"/></radialGradient>
+            <linearGradient id="fxStrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4630"/><stop offset="1" stop-color="#3d2a1d"/></linearGradient>
+          </defs>
+          <g class="fx-spark">
+            <path fill="#ffc56a" class="sp s1" d="M34 46 l4 -12 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 z"/>
+            <path fill="#ffc56a" class="sp s2" d="M184 30 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 z"/>
+            <path fill="#ffc56a" class="sp s3" d="M194 104 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/>
+          </g>
+          <g class="fx-head">
+            <g class="fx-ear l"><path d="M60 74 C50 44 52 24 60 12 C70 18 88 38 94 58 Z" fill="url(#fxFur)"/><path d="M65 62 C60 44 62 32 65 25 C72 33 81 45 85 55 Z" fill="url(#fxEar)"/></g>
+            <g class="fx-ear r"><path d="M160 74 C170 44 168 24 160 12 C150 18 132 38 126 58 Z" fill="url(#fxFur)"/><path d="M155 62 C160 44 158 32 155 25 C148 33 139 45 135 55 Z" fill="url(#fxEar)"/></g>
+            <ellipse cx="110" cy="104" rx="66" ry="56" fill="url(#fxFur)"/>
+            <path d="M48 110 C58 148 88 160 110 160 C132 160 162 148 172 110 C156 126 136 133 110 133 C84 133 64 126 48 110 Z" fill="url(#fxMuz)"/>
+            <ellipse cx="110" cy="132" rx="30" ry="21" fill="url(#fxMuz)"/>
+            <ellipse cx="88" cy="66" rx="24" ry="9" fill="#fff" opacity=".22"/>
+            <g class="fx-goggles">
+              <path d="M46 80 C70 63 150 63 174 80 L172 90 C150 75 70 75 48 90 Z" fill="url(#fxStrap)"/>
+              <circle cx="88" cy="72" r="13" fill="url(#fxLens)" stroke="#3d2a1d" stroke-width="4"/>
+              <circle cx="132" cy="72" r="13" fill="url(#fxLens)" stroke="#3d2a1d" stroke-width="4"/>
+              <ellipse class="glint" cx="84" cy="67" rx="4" ry="2.6" fill="#fff" opacity=".85"/>
+              <ellipse class="glint" cx="128" cy="67" rx="4" ry="2.6" fill="#fff" opacity=".85"/>
+            </g>
+            <path class="fx-brow l" d="M74 88 Q84 84 94 88" stroke="#7a3412" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path class="fx-brow r" d="M126 88 Q136 84 146 88" stroke="#7a3412" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <g class="fx-eye l"><ellipse cx="84" cy="105" rx="11" ry="13" fill="#fffaf3"/><g class="fx-pupil"><circle cx="84" cy="107" r="7" fill="#2b1d14"/><circle cx="87" cy="103.5" r="2.4" fill="#fff"/></g></g>
+            <g class="fx-eye r"><ellipse cx="136" cy="105" rx="11" ry="13" fill="#fffaf3"/><g class="fx-pupil"><circle cx="136" cy="107" r="7" fill="#2b1d14"/><circle cx="139" cy="103.5" r="2.4" fill="#fff"/></g></g>
+            
+            <ellipse opacity=".35" cx="68" cy="126" rx="10" ry="6" fill="#ff7f62"/>
+            <ellipse opacity=".35" cx="152" cy="126" rx="10" ry="6" fill="#ff7f62"/>
+            <path d="M102 121 Q110 115 118 121 Q115 128 110 129 Q105 128 102 121 Z" fill="#2b1d14"/>
+            <ellipse cx="107" cy="120" rx="3" ry="1.6" fill="#fff" opacity=".5"/>
+            <path class="fx-mouth m-idle" d="M101 136 Q110 142 119 136" stroke="#2b1d14" stroke-width="3" stroke-linecap="round" fill="none"/>
+            
+            
+            
+          </g>
+          <g class="fx-paw l"><ellipse cx="74" cy="180" rx="23" ry="16" fill="url(#fxPaw)"/><ellipse cx="62" cy="172" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="74" cy="169" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="86" cy="172" rx="5" ry="4" fill="#fbe2cc"/></g>
+          <g class="fx-paw r"><ellipse cx="146" cy="180" rx="23" ry="16" fill="url(#fxPaw)"/><ellipse cx="134" cy="172" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="146" cy="169" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="158" cy="172" rx="5" ry="4" fill="#fbe2cc"/></g>
+        </svg>
+</svg>

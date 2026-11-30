@@ -1,0 +1,120 @@
+/* Server Terminal (view #view-terminal). Shared by both designs: only the theme variables both define are used
+   (--surface, --surface-2, --border, --brand, --text, --text-2, --ok, --warn, --danger, --radius-sm, --vh).
+   The terminal screen itself is always dark, like the command blocks of License Manager. */
+.term-card { display: flex; flex-direction: column; gap: 0; overflow: hidden; padding: 0; }
+/* one row: [Server ▾] [Open terminal] ............ [A−][A+][Full screen][Shortcuts][Disconnect] */
+.term-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 18px; }
+.term-pick { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+.term-pick .strip-lbl { margin: 0; white-space: nowrap; }
+.term-pick > .select, .term-pick > .dd { flex: 0 1 300px; width: 300px; min-width: 180px; }
+.term-pick .btn { flex: none; white-space: nowrap; }
+.term-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.term-why { margin: -4px 18px 10px; font-size: 12.5px; }
+
+.term-tabs { display: flex; gap: 6px; padding: 0 18px; overflow-x: auto; scrollbar-width: thin; }
+.term-tabs:empty { display: none; }
+.term-tab { display: inline-flex; align-items: center; flex: none; border: 1px solid var(--border); border-bottom: 0;
+  border-radius: 10px 10px 0 0; background: var(--surface-2); color: var(--text-2); transition: background .15s ease, color .15s ease; }
+.term-tab.active { background: #0d1020; color: #e6e8ff; border-color: #0d1020; }
+.term-tab-btn, .term-tab-icon { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.term-tab-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 4px 9px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.term-tab-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 2px; border-radius: 7px; opacity: .65;
+  font-size: 17px; line-height: 1; transition: opacity .15s ease, background .15s ease; }
+.term-tab-icon svg { width: 14px; height: 14px; }
+.term-tab-icon:hover, .term-tab-icon:focus-visible { opacity: 1; outline: none; background: color-mix(in srgb, currentColor 14%, transparent); }
+.term-tab-x { margin-right: 6px; }
+.term-tab-x:hover, .term-tab-x:focus-visible { color: var(--danger); }
+.term-tab-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 8px; }
+.term-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.term-tab.closed .term-dot { background: var(--text-2); box-shadow: none; }
+
+.term-stage { position: relative; height: calc(64 * var(--vh, 1vh)); min-height: 320px; margin: 0 18px; background: #0d1020;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm); overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 14px 34px rgba(13,16,32,.22); }
+.term-tabs:empty + .term-stage { border-radius: var(--radius-sm); }
+/* Both designs draw the page at 80% (html zoom). xterm measures its cells in its own CSS pixels but reads the
+   mouse in screen pixels, so under the zoom a drag selected text beside the pointer. The screen is drawn at
+   100% again (1 / 0.8 = 1.25 here); then one cell is the same width for both. */
+.term-screen { position: absolute; inset: 10px 4px 8px 12px; zoom: calc(1 / var(--ui-zoom, 1)); }
+.term-screen[hidden] { display: none; }
+.term-screen .xterm { height: 100%; }
+.term-screen .xterm-viewport { background-color: transparent !important; }
+.term-empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 24px;
+  text-align: center; color: #b8bde6; }
+.term-empty svg { width: 46px; height: 46px; color: #7f74ff; opacity: .9; }
+.term-empty b { font-size: 16px; color: #eef0ff; }
+.term-empty span { max-width: 420px; font-size: 13px; line-height: 1.5; }
+.term-foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 16px; font-size: 12.5px; }
+.term-status { color: var(--text-2); }
+.term-hints { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--text-2); }
+.term-hint { display: inline-flex; align-items: center; gap: 6px; }
+kbd, .term-kbd { display: inline-block; min-width: 22px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border);
+  border-bottom-width: 2px; background: var(--surface); color: var(--text); font: 600 11.5px/1.5 "JetBrains Mono", ui-monospace, monospace; text-align: center; }
+.term-hint-more { background: none; border: 0; padding: 0; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+.term-hint-more:hover, .term-hint-more:focus-visible { text-decoration: underline; outline: none; }
+
+/* shortcuts popup: wide enough for every row and button, compact rows, no inner scrolling on a normal screen */
+.term-keys-modal { max-width: 720px; }
+.term-keys { gap: 8px; padding-top: 6px; padding-bottom: 6px; overflow-x: hidden; }
+.term-keys-err { margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+.term-keys-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.term-keys-table td { padding: 5px 6px; border-top: 1px solid var(--border); vertical-align: middle; }
+.term-keys-table tr:first-child td { border-top: 0; }
+.term-keys-table td:first-child { width: 100%; }
+.term-keys-table td:nth-child(2) { white-space: nowrap; }
+.term-keys-table tr.rec td { background: color-mix(in srgb, var(--brand) 10%, transparent); }
+.term-key-btns { white-space: nowrap; text-align: end; }
+.term-key-btns .btn { margin-left: 4px; }
+@media (max-width: 640px) {
+  .term-keys-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 0; border-top: 1px solid var(--border); }
+  .term-keys-table tr:first-child { border-top: 0; }
+  .term-keys-table td { border: 0; padding: 0; width: auto !important; }
+  .term-key-btns { grid-column: 1 / -1; text-align: start; }
+  .term-key-btns .btn { margin: 0 4px 0 0; }
+}
+
+/* full screen: the card covers the window; the stage takes all the height that is left */
+.term-card.term-full { position: fixed; inset: 0; z-index: 900; border-radius: 0; background: var(--surface, #fff); }
+.term-card.term-full .term-stage { flex: 1 1 auto; height: auto; }
+:root[data-theme="dark"] .term-card.term-full { background: #12102a; }
+
+/* Activity Logs popup: one Server Terminal session */
+.term-log-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; margin-bottom: 8px; }
+.term-log-cmd { border: 1px solid var(--border); border-radius: 10px; margin: 6px 0; background: var(--surface-2); overflow: hidden; }
+.term-log-cmd > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; cursor: pointer; font-size: 12.5px; list-style: none; }
+.term-log-cmd > summary::-webkit-details-marker { display: none; }
+.term-log-cmd > summary code { flex: 1 1 100%; min-width: 0; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+.term-log-exit { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.term-log-cmd.fail .term-log-exit { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.term-log-cmd[open] { border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+.term-log-out { margin: 0; max-height: 360px; overflow: auto; padding: 10px 12px; background: #0d1020; color: #e6e8ff;
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* widths are the real width x 0.8 (both designs draw at 80%) */
+@media (max-width: 640px) {
+  .term-bar { padding: 12px; }
+  .term-pick { flex-wrap: wrap; width: 100%; }
+  .term-pick > .select, .term-pick > .dd { flex: 1 1 100%; width: 100%; }
+  .term-tabs, .term-why { padding-inline: 12px; margin-inline: 0; }
+  .term-stage { margin: 0 12px; height: calc(58 * var(--vh, 1vh)); }
+}
+@media (prefers-reduced-motion: reduce) { .term-tab { transition: none; } }
+
+/* lock screen: covers the whole tool until the terminal password is given (no blur: cheap to draw) */
+.term-card { position: relative; }
+.term-lock { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; border-radius: inherit;
+  /* see-through but blurred: the terminals stay visible behind, and nothing behind can be clicked or typed in */
+  background: color-mix(in srgb, var(--bg, #eef0ff) 35%, transparent);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.term-lock[hidden] { display: none; }
+.term-lock-box { display: grid; justify-items: center; gap: 10px; width: min(380px, 100%); padding: 26px 24px; border-radius: 18px;
+  background: var(--surface-strong, var(--surface)); border: 1px solid var(--border); box-shadow: 0 18px 40px rgba(13,16,32,.22); text-align: center; }
+.term-lock-box svg { width: 40px; height: 40px; color: var(--brand); }
+.term-lock-box b { font-size: 17px; }
+.term-lock-box span { font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.term-lock-box .input, .term-lock-box .btn { width: 100%; }
+.term-lock-err { margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+.term-pass h4 { margin: 4px 0 0; font-size: 14px; }
+.term-pass .field { display: grid; gap: 4px; font-size: 12.5px; }
+.term-pass-row { display: flex; gap: 8px; align-items: center; }
+.term-pass-row > .select, .term-pass-row > .dd { flex: 1 1 auto; }

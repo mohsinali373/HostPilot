@@ -1,0 +1,300 @@
+{%- import 'layout.html' as L with context -%}
+{%- import 'parts/ssl.html' as P_ssl with context -%}
+{%- import 'parts/cf_setup.html' as P_cf_setup with context -%}
+{%- import 'parts/whm_db.html' as P_whm_db with context -%}
+{%- import 'parts/site_builder.html' as P_site_builder with context -%}
+{%- import 'parts/migrator.html' as P_migrator with context -%}
+{%- import 'parts/purge.html' as P_purge with context -%}
+{%- import 'parts/dns_manager.html' as P_dns_manager with context -%}
+{%- import 'parts/cf.html' as P_cf with context -%}
+{%- import 'parts/whm.html' as P_whm with context -%}
+{%- import 'parts/licences.html' as P_licences with context -%}
+{%- import 'parts/terminal.html' as P_terminal with context -%}
+{%- import 'parts/wp.html' as P_wp with context -%}
+{%- import 'parts/redirect.html' as P_redirect with context -%}
+{%- import 'parts/suspend.html' as P_suspend with context -%}
+{%- import 'parts/transfer.html' as P_transfer with context -%}
+{%- import 'parts/wp_migrate.html' as P_wp_migrate with context -%}
+{%- import 'parts/wp_rebuild.html' as P_wp_rebuild with context -%}
+{%- import 'parts/updates.html' as P_updates with context -%}
+{%- import 'parts/mylogs.html' as P_mylogs with context -%}
+{%- import 'parts/users.html' as P_users with context -%}
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-design="hostpilot">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="suite-user" content="{{ (session.get('user') or {}).get('username', '') }}" />
+  <title>HostPilot</title>
+  <meta name="theme-color" content="#2b1d14" />
+  <script>
+    /* espresso terminal colours, read by static/js/terminal.js */
+    window.SUITE_TERM_THEME = { background: "#20160f", foreground: "#efe0cd", cursor: "#f5843f", cursorAccent: "#20160f", selectionBackground: "#f5843f55",
+      black: "#2b1d14", brightBlack: "#7a6352", yellow: "#f8c56c", brightYellow: "#ffd99a", red: "#ff8a7a", green: "#9adf9f" };
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-base.css', v=asset_v('css/hp-base.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-shell.css', v=asset_v('css/hp-shell.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-components.css', v=asset_v('css/hp-components.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-tools.css', v=asset_v('css/hp-tools.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/updates.css', v=asset_v('css/updates.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/licences.css', v=asset_v('css/licences.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/xterm/xterm.css', v=asset_v('vendor/xterm/xterm.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css', v=asset_v('css/terminal.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-shared.css', v=asset_v('css/hp-shared.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-motion.css', v=asset_v('css/hp-motion.css')) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-dark.css', v=asset_v('css/hp-dark.css')) }}" />
+</head>
+<body class="hp">
+<div class="hp-atmos" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<div class="nav-backdrop" id="navBackdrop"></div>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">HostPilot</span>
+        <span class="brand-sub">Created by Mohsin Ali</span>
+      </div>
+      <button class="side-collapse" id="sideCollapse" type="button" aria-label="Collapse menu" data-tip="Collapse / expand menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav" id="nav">
+      <p class="nav-label" data-group="Domains &amp; SSL">Domains &amp; SSL</p>
+      <button data-group="Domains &amp; SSL" class="nav-btn active" data-view="ssl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Bulk SSL Manager</span>
+      </button>
+      <button data-group="Domains &amp; SSL" class="nav-btn" data-view="cf_setup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9z"/></svg>
+        <span>Cloudflare Domain Setup</span>
+      </button>
+      <button data-group="Domains &amp; SSL" class="nav-btn" data-view="dns_manager">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>DNS &amp; Zone Manager</span>
+      </button>
+      <button data-group="Domains &amp; SSL" class="nav-btn" data-view="purge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>
+        <span>Cloudflare Cache Purger</span>
+      </button>
+      <button data-group="Domains &amp; SSL" class="nav-btn" data-view="migrator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+        <span>Cloudflare IP Replacer</span>
+      </button>
+      <button data-group="Domains &amp; SSL" class="nav-btn" data-view="redirect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8m-3.5-3.5L16 12l-3.5 3.5"/></svg>
+        <span>HTTPS Redirect</span>
+      </button>
+      <p class="nav-label" data-group="Hosting · WHM">Hosting · WHM</p>
+      <button data-group="Hosting · WHM" class="nav-btn" data-view="whm_db">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+        <span>WHM Database Creator</span>
+      </button>
+      <button data-group="Hosting · WHM" class="nav-btn" data-view="suspend">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+        <span>Account Suspend</span>
+      </button>
+      <button data-group="Hosting · WHM" class="nav-btn" data-view="transfer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="8" height="6" rx="1.5"/><rect x="14" y="14" width="8" height="6" rx="1.5"/><path d="M6 10v4a2 2 0 0 0 2 2h6"/><path d="m15 12 3 4-3 4"/></svg>
+        <span>WHM Transfer Tool</span>
+      </button>
+      <p class="nav-label" data-group="WordPress">WordPress</p>
+      <button data-group="WordPress" class="nav-btn" data-view="site_builder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18"/><path d="M12 11v5m-2.5-2.5h5"/></svg>
+        <span>WP Site Builder</span>
+      </button>
+      <button data-group="WordPress" class="nav-btn" data-view="wp_migrate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/><path d="M9 12h6m-3-3v6"/></svg>
+        <span>WP Migration &amp; Cleanup</span>
+      </button>
+      <button data-group="WordPress" class="nav-btn" data-view="wp_rebuild">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+        <span>WP Rebuild &amp; Clean</span>
+      </button>
+      <button data-group="WordPress" class="nav-btn" data-view="updates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 3h6"/><path d="M19 5l1.5 1.5"/></svg>
+        <span>Update Center</span>
+      </button>
+      <div data-group="WordPress" class="nav-group" data-tool="wp">
+        <button class="nav-btn nav-parent" id="wp-parent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M6.6 8.6 9.2 15.4 12 9.8l2.8 5.6 2.6-6.8"/></svg>
+          <span>WordPress Manage</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub" id="wp-sub" hidden>
+          <button class="nav-sub-btn" data-view="wp" data-wp-op="password">Password Change</button>
+          <button class="nav-sub-btn" data-view="wp" data-wp-op="username">Username Rename</button>
+          <button class="nav-sub-btn" data-view="wp" data-wp-op="display">Display / Nickname</button>
+          <button class="nav-sub-btn" data-view="wp" data-wp-op="email">Administrator Email</button>
+          <button class="nav-sub-btn" data-view="wp" data-wp-op="delete">Delete Users</button>
+        </div>
+      </div>
+      <p class="nav-label" data-group="Settings &amp; Logs">Settings &amp; Logs</p>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="mylogs" data-user="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <span>Activity Logs</span>
+      </button>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="cf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 17.6A6 6 0 0 0 16 7a6.5 6.5 0 0 0-12 2 4.5 4.5 0 0 0 1 8.9h14a3.5 3.5 0 0 0 1-.3z"/></svg>
+        <span>Cloudflare Accounts</span>
+      </button>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="whm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="8" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 8h.01M7 17h.01"/></svg>
+        <span>WHM Server Settings</span>
+      </button>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="licences">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5m-5 4 2 2 5-5"/></svg>
+        <span>License Manager</span>
+      </button>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="terminal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+        <span>Server Terminal</span>
+      </button>
+      <button data-group="Settings &amp; Logs" class="nav-btn" data-view="users" data-admin="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Users &amp; Access</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-pill">
+        <span class="user-avatar" id="userAvatar">A</span>
+        <div class="user-meta">
+          <span class="user-name" id="userName">—</span>
+          <span class="user-role" id="userRole">—</span>
+        </div>
+        <button class="icon-btn" data-act="profile" title="My Profile — change password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </button>
+        <button class="icon-btn" id="logoutBtn" title="Sign out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <button class="tb-btn tb-burger" id="navToggle" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="crumb" aria-live="polite">
+        <span class="crumb-grp" id="crumbGrp"></span>
+        <svg class="crumb-sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        <b class="crumb-title" id="crumbTitle"></b>
+      </div>
+      <button class="tb-search" id="cmdkBtn" type="button" aria-label="Jump to a tool">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Jump to a tool…</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="tb-right">
+        <div class="server-pill">
+        <span class="dot"></span>
+        <div class="scope-wrap">
+          <span class="pill-label">Working Servers</span>
+          <div class="scope-dd" id="scopeDD">
+            <button class="scope-btn" id="scopeBtn" type="button" title="Tick the WHM servers to work on. Every tool fetches and acts only on the active (ticked) servers.">
+              <span id="scopeBtnText">—</span>
+              <svg class="scope-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="scope-panel" id="scopePanel" hidden>
+              <label class="scope-opt scope-all"><input type="checkbox" id="scopeAll"><span>Select All</span></label>
+              <div class="scope-list" id="scopeList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+        <button class="tb-btn tb-sound" id="hpSound" type="button" aria-pressed="true" aria-label="Sound on / off" data-tip="Click sounds on / off">
+          <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+        </button>
+        <button class="tb-btn tb-theme" id="themeToggle" type="button" aria-label="Switch light / dark theme" data-tip="Light / dark theme">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </header>
+
+  <main class="main">
+
+    {{ L.queue(P_ssl, 'ssl', first=True, stats_id='ssl-stats', mode=False, cols=[['whm_import'], ['queue'], ['options']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_cf_setup, 'cf_setup', first=False, stats_id=None, mode=False, cols=[['account', 'fetchzone'], ['template', 'queue']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_whm_db, 'whm_db', first=False, stats_id=None, mode=False, cols=[['server'], ['queue']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_site_builder, 'site_builder', first=False, stats_id=None, mode=True, cols=[['server', 'account'], ['sitelogin', 'cloudflare', 'security']], outs=[['out_sites', 'Sites'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_migrator, 'migrator', first=False, stats_id=None, mode=False, cols=[['target'], ['queue']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_purge, 'purge', first=False, stats_id=None, mode=False, cols=[['source'], ['queue']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ P_dns_manager.view(first=False) }}
+
+    {{ P_cf.view(first=False) }}
+
+    {{ P_whm.view(first=False) }}
+
+    {{ P_licences.view(first=False) }}
+    {{ P_terminal.view(first=False) }}
+
+    {{ L.flow_wp(P_wp, first=False) }}
+
+    {{ L.flow_redirect(P_redirect, first=False) }}
+
+    {{ L.flow_suspend(P_suspend, first=False) }}
+
+    {{ L.queue(P_transfer, 'transfer', first=False, stats_id=None, mode=False, cols=[['servers'], ['mode'], ['queue']], outs=[['out_results', 'Results'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_wp_migrate, 'wp_migrate', first=False, stats_id=None, mode=False, cols=[['source', 'package'], ['dest', 'engine']], outs=[['out_results', 'Results'], ['out_reports', 'Reports'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_wp_rebuild, 'wp_rebuild', first=False, stats_id=None, mode=False, cols=[['server'], ['safety'], ('wide', ['package'])], outs=[['out_board', 'Live board'], ['out_reports', 'Reports'], ['out_backups', 'Backups'], ['out_console', 'Console']]) }}
+
+    {{ L.queue(P_updates, 'updates', first=False, stats_id=None, mode=False, cols=[['what'], ['zips', 'options'], ('wide', ['servers'])], outs=[['out_avail', 'Available updates'], ['out_schedules', 'Schedules & results'], ['out_console', 'Console']]) }}
+
+    {{ P_mylogs.view(first=False) }}
+
+    {{ P_users.view(first=False) }}
+  </main>
+  {% include "parts/_restore_view.html" %}
+  </div>
+</div>
+
+<div class="cmdk-overlay" id="cmdk" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Jump to a tool">
+    <div class="cmdk-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="cmdkInput" type="text" placeholder="Type a tool name…" autocomplete="off" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+    <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal" hidden><div class="modal" id="modal-box"></div></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="{{ url_for('static', filename='js/work_progress.js', v=asset_v('js/work_progress.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/app.js', v=asset_v('js/app.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/licences.js', v=asset_v('js/licences.js')) }}"></script>
+<script src="{{ url_for('static', filename='vendor/xterm/xterm.js', v=asset_v('vendor/xterm/xterm.js')) }}"></script>
+<script src="{{ url_for('static', filename='vendor/xterm/addon-fit.js', v=asset_v('vendor/xterm/addon-fit.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/terminal.js', v=asset_v('js/terminal.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/wp_rebuild.js', v=asset_v('js/wp_rebuild.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/updates.js', v=asset_v('js/updates.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/ui.js', v=asset_v('js/ui.js')) }}"></script>
+<script src="{{ url_for('static', filename='js/hp.js', v=asset_v('js/hp.js')) }}"></script>
+</body>
+</html>

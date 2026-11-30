@@ -1,0 +1,75 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>Bulk SSL Manager</h1><p>Generate 15-year Cloudflare Origin CA certificates and install them into cPanel via WHM.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">SSL Queue Total</span><span class="stat-v accent" id="ssl-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="ssl-queued">0</span></div>
+  <div class="stat"><span class="stat-k">SSL Active</span><span class="stat-v ok" id="ssl-succ">0</span></div>
+  <div class="stat"><span class="stat-k">SSL Failed</span><span class="stat-v danger" id="ssl-fail">0</span></div>
+  <div class="stat"><span class="stat-k">Connected CF Accounts</span><span class="stat-v purple" id="ssl-cf">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="ssl-status">Ready. Add domains and click Start.</span><span class="pct" id="ssl-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="ssl-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="ssl-start">Start SSL Generation</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="ssl" disabled>Abort Processing</button>
+{% endmacro %}
+
+{% macro whm_import() %}
+  <div class="subcard">
+    <span class="subcard-title">Quick Server Import</span>
+    <select id="ssl-whm-filter" class="select">
+      <option value="ACTIVE" selected>Active (unsuspended) only</option>
+      <option value="ALL">All accounts</option>
+      <option value="SUSPENDED">Suspended only</option>
+    </select>
+    <button class="btn btn-purple btn-block mt" data-act="ssl-fetch-whm">Fetch Domains from WHM Server</button>
+    <span class="muted" id="ssl-whm-info"></span>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Bulk SSL Domains Queue</h3><span class="muted" id="ssl-qcount">0 domains</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="ssl-domains">Import File</button>
+    <button class="btn btn-sm" data-paste="ssl-domains">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="ssl-domains">Clear</button>
+  </div>
+  <textarea id="ssl-domains" class="mono" spellcheck="false" placeholder="example.com"></textarea>
+{% endmacro %}
+
+{% macro options() %}
+  <div class="subcard">
+    <span class="subcard-title">Execution Options</span>
+    <label class="check"><input type="checkbox" id="ssl-delcf" checked><span>Revoke old Cloudflare Origin certs</span></label>
+    <label class="check"><input type="checkbox" id="ssl-cleancp" checked><span>Deep-clean cPanel (keys &amp; certs)</span></label>
+  </div>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>SSL Results</h3>
+      <div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="ssl">View Summary</button><button class="btn btn-sm" data-export="ssl">Export CSV</button></div>
+    </div>
+    <div class="table-wrap">
+      <table id="ssl-table"><thead><tr><th>#</th><th>Domain</th><th>Status</th><th>Detail</th><th>Diagnostics</th><th>cPanel User</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Execution Console</span><button class="btn btn-sm" data-clearcon="ssl">Clear</button></div>
+    <div class="console mono" id="ssl-console"></div>
+  </div>
+{% endmacro %}

@@ -1,0 +1,18 @@
+{#- Included by both shells right after </main>. Before the first paint it shows the tool this user was on
+    (app.js keeps it in localStorage "suite_view_<user>"), so a reload never flashes the first tool.
+    app.js still checks permissions afterwards and corrects the page if the tool is no longer allowed. -#}
+<script>
+(function () {
+  try {
+    var meta = document.querySelector('meta[name="suite-user"]');
+    var view = localStorage.getItem("suite_view_" + (meta ? meta.content : ""));
+    var target = view && document.getElementById("view-" + view);
+    if (!target) return;
+    document.querySelectorAll(".view.active").forEach(function (v) { v.classList.remove("active"); });
+    target.classList.add("active");
+    document.querySelectorAll(".nav-btn.active").forEach(function (b) { b.classList.remove("active"); });
+    var nav = document.querySelector('.nav-btn[data-view="' + view + '"]');
+    if (nav) nav.classList.add("active");
+  } catch (e) { /* private mode: the first tool shows until app.js decides */ }
+})();
+</script>

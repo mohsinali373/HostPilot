@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-design="hostpilot">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2b1d14" />
+  <title>Sign in — HostPilot</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}" />
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hp-login.css', v=asset_v('css/hp-login.css')) }}" />
+  <script>
+    /* the intro plays once per browser session; decide before the first paint so it never flashes */
+    document.documentElement.classList.add("js");
+    try { if (sessionStorage.getItem("hp_intro_seen") || matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("no-intro"); } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- intro -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-core">
+      <svg class="intro-mark" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#e8692a"/></linearGradient></defs>
+        <path class="im-shield" d="M32 6 12 15v15c0 13 8.6 21.5 20 27 11.4-5.5 20-14 20-27V15z" stroke="url(#ig)" stroke-width="3.2"/>
+        <path class="im-check" d="m23 32 6.5 6.5L42 26" stroke="#fff6ea" stroke-width="3.6"/>
+      </svg>
+      <div class="intro-name" id="introName">HostPilot</div>
+      <div class="intro-line"></div>
+      <div class="intro-tag">Cloudflare · WHM · WordPress</div>
+    </div>
+    <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
+  </div>
+
+  <main class="login">
+    <!-- brand side -->
+    <section class="side" aria-label="About HostPilot">
+      <div class="rings" aria-hidden="true"></div>
+      <div class="side-top">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <div class="mark-t"><b>HostPilot</b><span>Created by Mohsin Ali</span></div>
+      </div>
+
+      <div class="side-mid">
+        <p class="eyebrow">Control panel</p>
+        <h2>Run every server,<br>domain and site<br><em>from one place.</em></h2>
+        <ul class="groups">
+          <li style="--d:0">
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span><b>Domains &amp; SSL</b><small>Cloudflare setup, DNS, cache, certificates</small></span>
+          </li>
+          <li style="--d:1">
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="8" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 8h.01M7 17h.01"/></svg></span>
+            <span><b>Hosting · WHM</b><small>Accounts, databases, transfers, suspend</small></span>
+          </li>
+          <li style="--d:2">
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M6.6 8.6 9.2 15.4 12 9.8l2.8 5.6 2.6-6.8"/></svg></span>
+            <span><b>WordPress</b><small>Build, migrate, rebuild, update, manage users</small></span>
+          </li>
+          <li style="--d:3">
+            <span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span>
+            <span><b>Terminal &amp; logs</b><small>Server shell, licences, every action recorded</small></span>
+          </li>
+        </ul>
+      </div>
+
+      <p class="side-foot">Protected area. Authorized users only.</p>
+    </section>
+
+    <!-- form side -->
+    <section class="form-side">
+      <div class="card-wrap">
+      <!-- Pilo, the pilot fox: watches what you type, hides its eyes for the password, reacts to the answer -->
+      <div class="fox" id="fox" aria-hidden="true">
+        <svg viewBox="0 0 220 200">
+          <defs>
+            <radialGradient id="fxFur" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="#ffc590"/><stop offset=".42" stop-color="#f5843f"/><stop offset=".82" stop-color="#d95b1f"/><stop offset="1" stop-color="#b0451a"/></radialGradient>
+            <radialGradient id="fxPaw" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb57a"/><stop offset=".6" stop-color="#ec7232"/><stop offset="1" stop-color="#c2521c"/></radialGradient>
+            <radialGradient id="fxMuz" cx="42%" cy="28%" r="80%"><stop offset="0" stop-color="#fffdf8"/><stop offset=".7" stop-color="#fbe9d6"/><stop offset="1" stop-color="#efcfae"/></radialGradient>
+            <radialGradient id="fxEar" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#ffe1c8"/><stop offset="1" stop-color="#f3aa7c"/></radialGradient>
+            <radialGradient id="fxLens" cx="34%" cy="30%" r="75%"><stop offset="0" stop-color="#fff1dc"/><stop offset=".38" stop-color="#ffb27a"/><stop offset="1" stop-color="#b9461a"/></radialGradient>
+            <linearGradient id="fxStrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4630"/><stop offset="1" stop-color="#3d2a1d"/></linearGradient>
+          </defs>
+          <g class="fx-spark">
+            <path class="sp s1" d="M34 46 l4 -12 l4 12 l12 4 l-12 4 l-4 12 l-4 -12 l-12 -4 z"/>
+            <path class="sp s2" d="M184 30 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 z"/>
+            <path class="sp s3" d="M194 104 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z"/>
+          </g>
+          <g class="fx-head">
+            <g class="fx-ear l"><path d="M60 74 C50 44 52 24 60 12 C70 18 88 38 94 58 Z" fill="url(#fxFur)"/><path d="M65 62 C60 44 62 32 65 25 C72 33 81 45 85 55 Z" fill="url(#fxEar)"/></g>
+            <g class="fx-ear r"><path d="M160 74 C170 44 168 24 160 12 C150 18 132 38 126 58 Z" fill="url(#fxFur)"/><path d="M155 62 C160 44 158 32 155 25 C148 33 139 45 135 55 Z" fill="url(#fxEar)"/></g>
+            <ellipse cx="110" cy="104" rx="66" ry="56" fill="url(#fxFur)"/>
+            <path d="M48 110 C58 148 88 160 110 160 C132 160 162 148 172 110 C156 126 136 133 110 133 C84 133 64 126 48 110 Z" fill="url(#fxMuz)"/>
+            <ellipse cx="110" cy="132" rx="30" ry="21" fill="url(#fxMuz)"/>
+            <ellipse cx="88" cy="66" rx="24" ry="9" fill="#fff" opacity=".22"/>
+            <g class="fx-goggles">
+              <path d="M46 80 C70 63 150 63 174 80 L172 90 C150 75 70 75 48 90 Z" fill="url(#fxStrap)"/>
+              <circle cx="88" cy="72" r="13" fill="url(#fxLens)" stroke="#3d2a1d" stroke-width="4"/>
+              <circle cx="132" cy="72" r="13" fill="url(#fxLens)" stroke="#3d2a1d" stroke-width="4"/>
+              <ellipse class="glint" cx="84" cy="67" rx="4" ry="2.6" fill="#fff" opacity=".85"/>
+              <ellipse class="glint" cx="128" cy="67" rx="4" ry="2.6" fill="#fff" opacity=".85"/>
+            </g>
+            <path class="fx-brow l" d="M74 88 Q84 84 94 88" stroke="#7a3412" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path class="fx-brow r" d="M126 88 Q136 84 146 88" stroke="#7a3412" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <g class="fx-eye l"><ellipse cx="84" cy="105" rx="11" ry="13" fill="#fffaf3"/><g class="fx-pupil"><circle cx="84" cy="107" r="7" fill="#2b1d14"/><circle cx="87" cy="103.5" r="2.4" fill="#fff"/></g></g>
+            <g class="fx-eye r"><ellipse cx="136" cy="105" rx="11" ry="13" fill="#fffaf3"/><g class="fx-pupil"><circle cx="136" cy="107" r="7" fill="#2b1d14"/><circle cx="139" cy="103.5" r="2.4" fill="#fff"/></g></g>
+            <g class="fx-happy"><path d="M74 108 Q84 95 94 108" stroke="#2b1d14" stroke-width="4.5" stroke-linecap="round" fill="none"/><path d="M126 108 Q136 95 146 108" stroke="#2b1d14" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>
+            <ellipse class="fx-blush" cx="68" cy="126" rx="10" ry="6" fill="#ff7f62"/>
+            <ellipse class="fx-blush" cx="152" cy="126" rx="10" ry="6" fill="#ff7f62"/>
+            <path d="M102 121 Q110 115 118 121 Q115 128 110 129 Q105 128 102 121 Z" fill="#2b1d14"/>
+            <ellipse cx="107" cy="120" rx="3" ry="1.6" fill="#fff" opacity=".5"/>
+            <path class="fx-mouth m-idle" d="M101 136 Q110 142 119 136" stroke="#2b1d14" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path class="fx-mouth m-happy" d="M97 133 Q110 150 123 133 Q110 140 97 133 Z" fill="#7a2410" stroke="#2b1d14" stroke-width="2.5" stroke-linejoin="round"/>
+            <path class="fx-mouth m-sad" d="M101 143 Q110 135 119 143" stroke="#2b1d14" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path class="fx-sweat" d="M166 80 C162 88 160 92 164 96 C168 99 174 96 172 90 C171 86 168 83 166 80 Z" fill="#a9dcff" stroke="#6fb4e6" stroke-width="1.5"/>
+          </g>
+          <g class="fx-paw l"><ellipse cx="74" cy="180" rx="23" ry="16" fill="url(#fxPaw)"/><ellipse cx="62" cy="172" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="74" cy="169" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="86" cy="172" rx="5" ry="4" fill="#fbe2cc"/></g>
+          <g class="fx-paw r"><ellipse cx="146" cy="180" rx="23" ry="16" fill="url(#fxPaw)"/><ellipse cx="134" cy="172" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="146" cy="169" rx="5" ry="4" fill="#fbe2cc"/><ellipse cx="158" cy="172" rx="5" ry="4" fill="#fbe2cc"/></g>
+        </svg>
+      </div>
+      <div class="card" id="card">
+        <div class="card-head">
+          <span class="hello">Welcome back</span>
+          <h1>Sign in to your workspace</h1>
+          <p>Use the account your administrator gave you.</p>
+        </div>
+
+        <div class="err" id="err" role="alert" hidden></div>
+
+        <form id="loginForm" autocomplete="on" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <div class="control">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+              <input id="username" name="username" type="text" placeholder="your.username" autocomplete="username" autocapitalize="off" spellcheck="false" autofocus required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="control">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <input id="password" name="password" type="password" placeholder="••••••••••" autocomplete="current-password" required />
+              <button class="peek" id="peek" type="button" aria-label="Show password" aria-pressed="false">
+                <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4"/><path d="m3 3 18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+            <span class="caps" id="caps" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 8 8h-4v6H8v-6H4z"/></svg>Caps Lock is on
+            </span>
+          </div>
+
+          <button class="go" type="submit" id="submitBtn">
+            <span class="go-text" id="btnText">Sign in</span>
+            <span class="spin" aria-hidden="true"></span>
+            <svg class="go-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <svg class="go-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+          </button>
+        </form>
+
+        <div class="card-foot">
+          <span class="lock-dot"></span>For your safety, a sign-in lasts 12 hours.
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/hp-login.js', v=asset_v('js/hp-login.js')) }}"></script>
+  <script src="{{ url_for('static', filename='js/hp.js', v=asset_v('js/hp.js')) }}"></script>
+</body>
+</html>

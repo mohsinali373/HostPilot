@@ -1,0 +1,24 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{% macro view(first=False) %}
+    <section class="view{{ ' active' if first }}" id="view-mylogs">
+      <header class="view-head"><div><h1>Activity Logs</h1><p>Your own actions across the tools you can access. Filter by tool, day or date range.</p></div></header>
+      <div class="card table-card">
+        <div class="table-head"><h3>My Activity</h3>
+          <div class="row-gap">
+            <button class="btn btn-sm" data-act="mylogs-refresh" title="Reload the latest entries with the current filter">Refresh</button>
+            <button class="btn btn-sm" data-act="mylogs-clearfilter" title="Clear the filters below and reload">Reset Filters</button>
+          </div>
+        </div>
+        <div class="logs-filter">
+          <div class="wp-inline"><label class="strip-lbl">Tool</label><select id="mylog-tool" class="select sm"><option value="">All tools</option></select></div>
+          <div class="wp-inline"><label class="strip-lbl">Day</label><input id="mylog-date" type="date" class="input sm-input" title="Show one full day's logs"></div>
+          <div class="wp-inline"><label class="strip-lbl">From</label><input id="mylog-from" type="datetime-local" class="input sm-input"></div>
+          <div class="wp-inline"><label class="strip-lbl">To</label><input id="mylog-to" type="datetime-local" class="input sm-input"></div>
+          <button class="btn btn-sm btn-blue" data-act="mylogs-apply">Apply Filter</button>
+        </div>
+        <div class="table-wrap tall">
+          <table id="mylogs-table"><thead><tr><th>Time</th><th>Tool</th><th>Action</th><th>Details</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+{% endmacro %}

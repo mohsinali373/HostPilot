@@ -1,0 +1,14 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{% macro view(first=False) %}
+    <section class="view{{ ' active' if first }}" id="view-cf">
+      <header class="view-head">
+        <div><h1>Cloudflare Accounts</h1><p>Add, edit or remove Cloudflare accounts (Email, API Tokens, Global API Keys).</p></div>
+        <button class="btn btn-blue" data-act="cf-acc-add">Add Account</button>
+      </header>
+      <div class="card table-card grow-card">
+        <div class="table-wrap">
+          <table id="cfacc-table"><thead><tr><th>#</th><th>Account Label</th><th>Email</th><th>Token (Masked)</th><th>Key (Masked)</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+{% endmacro %}

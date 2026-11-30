@@ -1,0 +1,62 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>WHM Database Creator</h1><p>Provision cPanel accounts, MySQL databases, users and secure passwords via WHM.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Provision Queue</span><span class="stat-v accent" id="db-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="db-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Databases Created</span><span class="stat-v ok" id="db-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Failed / Warnings</span><span class="stat-v danger" id="db-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="db-status">Ready. Add domains and click Start.</span><span class="pct" id="db-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="db-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="db-start">Start Database Provisioning</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="whm_db" disabled>Abort Provisioning</button>
+{% endmacro %}
+
+{% macro server() %}
+  <div class="subcard">
+    <span class="subcard-title">Linked WHM Server</span>
+    <span class="linked" id="db-linked">—</span>
+    <div class="field"><label>Default cP Pass</label><input id="db-cpass" class="input" placeholder="Blank = random per domain" autocomplete="off"></div>
+    <div class="field"><label>Contact Email</label><input id="db-email" class="input" value="admin@{domain}"></div>
+    <div class="field"><label>Package Plan</label><input id="db-plan" class="input" value="default"></div>
+    <p class="pattern">Database &amp; User Pattern: &lt;cpanel_user&gt;_&lt;cpanel_user&gt;</p>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Domains to Provision</h3><span class="muted" id="db-qcount">0 domains</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="db-domains">Import</button>
+    <button class="btn btn-sm" data-paste="db-domains">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="db-domains">Clear</button>
+  </div>
+  <textarea id="db-domains" class="mono" spellcheck="false" placeholder="# Enter domains line by line"></textarea>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Database &amp; cPanel Accounts Created</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="whm_db">View Summary</button><button class="btn btn-sm" data-export="whm_db">Export Credentials CSV</button></div></div>
+    <div class="table-wrap">
+      <table id="db-table"><thead><tr><th>#</th><th>Domain</th><th>cPanel User</th><th>cPanel Password</th><th>MySQL Database</th><th>Database Password</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Provisioning Console</span><button class="btn btn-sm" data-clearcon="db">Clear</button></div>
+    <div class="console mono" id="db-console"></div>
+  </div>
+{% endmacro %}

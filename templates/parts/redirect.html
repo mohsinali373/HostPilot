@@ -1,0 +1,62 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>HTTPS Redirect Manager</h1><p>Scan every site's HTTP→HTTPS redirect, filter by ON / OFF, then toggle it on or off — single or bulk.</p></div>
+{% endmacro %}
+
+{% macro scan(cls='card wp-strip wp-wrap') %}
+  <div class="{{ cls }}">
+    <div class="wp-inline"><span class="strip-lbl">{{ stp(1) }}Scan</span>
+      <label class="radio-inline"><input type="radio" name="rd-target" value="ALL" checked><span>All sites</span></label>
+      <label class="radio-inline"><input type="radio" name="rd-target" value="LIST"><span>Paste list</span></label>
+    </div>
+    <textarea id="rd-sites" class="paste-box" spellcheck="false" placeholder="Paste sites, one per line" hidden></textarea>
+    <button class="btn btn-blue" data-act="rd-scan">Scan Sites</button>
+  </div>
+{% endmacro %}
+
+{% macro sel_a() %}
+  <div class="wp-inline"><span class="strip-lbl">Filter</span>
+    <select id="rd-filter" class="select sm"><option value="">All</option><option value="ON">Redirect ON</option><option value="OFF">Redirect OFF</option><option value="UNKNOWN">Unknown</option></select>
+  </div>
+  <div class="wp-inline"><input id="rd-search" class="input sm-input" placeholder="Search site / user…"></div>
+{% endmacro %}
+
+{% macro sel_b() %}
+  <div class="wp-inline push">
+    <button class="btn btn-sm" data-act="rd-select-all">All</button>
+    <button class="btn btn-sm" data-act="rd-select-none">Clear</button>
+    <span class="muted" id="rd-sel-count">0 selected</span>
+  </div>
+{% endmacro %}
+
+{% macro act() %}
+  <div class="wp-inline">
+    <button class="btn btn-sm btn-ok" data-act="rd-bulk-on">Turn ON Selected</button>
+    <button class="btn btn-sm danger-text" data-act="rd-bulk-off">Turn OFF Selected</button>
+  </div>
+{% endmacro %}
+
+{# the controls strip wrapper (id=rd-controls, hidden until a scan) is written by each skin around these pieces #}
+
+{% macro out_table(tab='', toolbar='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3 id="rd-results-title">Sites</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="redirect">View Summary</button><button class="btn btn-sm" data-export="redirect">Export CSV</button></div></div>
+    {{ toolbar|safe }}
+    <div class="progress-head slim"><span id="rd-status">Click "Scan Sites" to check every site's HTTPS redirect.</span><span class="pct" id="rd-pct"></span></div>
+    <div class="bar slim"><div class="bar-fill" id="rd-bar"></div></div>
+    <div class="table-wrap tall">
+      <table id="rd-table"><thead><tr>
+        <th class="chk"><input type="checkbox" id="rd-check-all"></th>
+        <th>Site</th><th>Server</th><th>cPanel User</th><th>Redirect</th><th>Status</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="rd">Clear</button></div>
+    <div class="console mono" id="rd-console"></div>
+  </div>
+{% endmacro %}

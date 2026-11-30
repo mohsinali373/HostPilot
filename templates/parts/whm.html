@@ -1,0 +1,26 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{% macro view(first=False) %}
+    <section class="view{{ ' active' if first }}" id="view-whm">
+      <header class="view-head">
+        <div><h1>WHM Server Settings</h1><p>Manage multiple WHM / cPanel servers. Set any server active across all tools.</p></div>
+        <button class="btn btn-blue" data-act="whm-srv-add">Add Server</button>
+      </header>
+      <div class="card table-card grow-card">
+        <div class="table-wrap">
+          <table id="whm-table"><thead><tr><th>Status</th><th>Server Name</th><th>Host / IP</th><th>Port</th><th>Token (Masked)</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div class="card table-card" id="whm-storage-card" style="margin-top:16px">
+        <div class="table-head"><h3>Output Storage</h3>
+          <div class="row-gap">
+            <button class="btn btn-sm" data-act="storage-refresh">Refresh</button>
+            <button class="btn btn-sm danger-text" data-act="storage-clear">Clean All</button>
+          </div>
+        </div>
+        <p class="muted" id="storage-path">Output (SSL certificates, keys, bundles) is saved automatically in a folder next to the app files.</p>
+        <div class="table-wrap short">
+          <table id="storage-table"><thead><tr><th>Name</th><th>Type</th><th>Files</th><th>Size</th><th>Action</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+{% endmacro %}

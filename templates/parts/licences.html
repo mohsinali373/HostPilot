@@ -1,0 +1,221 @@
+{#- License Manager (tool id "licences"). One view with sub-pages switched by the .seg buttons; built only from
+    the shared pieces (stat-row, card, table-card, seg, btn, input, check) so both designs style it.
+    Every id / data- hook starts with lm- . -#}
+{% macro view(first=False) %}
+<section class="view{{ ' active' if first }}" id="view-licences">
+  <header class="view-head">
+    <div><h1>License Manager</h1><p>Your ResellerCenter licences: order, renew, auto-renew, cancel, balance, invoices and history.</p></div>
+    <div class="row-gap wrap">
+      <button class="btn" id="lm-refresh" type="button">Refresh</button>
+      <button class="btn btn-blue" id="lm-sync" type="button" hidden>Sync from panel</button>
+    </div>
+  </header>
+
+  <div class="lm-mode" id="lm-mode" role="status" hidden></div>
+
+  <div class="seg lm-pages" id="lm-pages" role="tablist" aria-label="License Manager pages">
+    <button class="seg-btn active" data-lm-page="overview" type="button" role="tab">Overview</button>
+    <button class="seg-btn" data-lm-page="licences" type="button" role="tab">My Licences</button>
+    <button class="seg-btn" data-lm-page="buy" type="button" role="tab" data-lm-act hidden>Buy Licence</button>
+    <button class="seg-btn" data-lm-page="billing" type="button" role="tab">Balance &amp; Invoices</button>
+    <button class="seg-btn" data-lm-page="history" type="button" role="tab">History</button>
+    <button class="seg-btn" data-lm-page="prices" type="button" role="tab">Price List</button>
+    <button class="seg-btn" data-lm-page="commands" type="button" role="tab">Commands</button>
+    <button class="seg-btn" data-lm-page="settings" type="button" role="tab">Settings</button>
+  </div>
+
+  {#- Overview -#}
+  <div class="lm-page" data-lm-pane="overview">
+    <div class="stat-row">
+      <div class="stat"><span class="stat-k">Balance</span><span class="stat-v accent" id="lm-st-balance">—</span></div>
+      <div class="stat"><span class="stat-k">Active licences</span><span class="stat-v ok" id="lm-st-active">0</span></div>
+      <div class="stat"><span class="stat-k">Expiring soon</span><span class="stat-v warn" id="lm-st-expiring">0</span></div>
+      <div class="stat"><span class="stat-k">Expired</span><span class="stat-v danger" id="lm-st-expired">0</span></div>
+      <div class="stat"><span class="stat-k">Auto-renew on</span><span class="stat-v purple" id="lm-st-auto">0</span></div>
+      <div class="stat"><span class="stat-k">Cost per month</span><span class="stat-v" id="lm-st-monthly">$0.00</span></div>
+    </div>
+    <div class="lm-grid">
+      <div class="card table-card">
+        <div class="table-head"><h3>Needs attention</h3></div>
+        <div class="lm-list" id="lm-attention"><p class="muted">Loading…</p></div>
+      </div>
+      <div class="card table-card">
+        <div class="table-head"><h3>Status</h3></div>
+        <dl class="lm-facts" id="lm-facts"></dl>
+      </div>
+    </div>
+    <div class="card table-card">
+      <div class="table-head"><h3>Monthly spend</h3><label class="lm-year"><select class="input select" id="lm-spend-year" aria-label="Year"></select></label></div>
+      <div class="table-wrap lm-spend-wrap"><table id="lm-spend-table"><thead><tr><th>Month</th><th>Opening balance</th><th>Recharge</th><th>Spend</th><th>Closing balance</th></tr></thead><tbody></tbody>
+        <tfoot><tr><th>Total</th><th></th><th id="lm-spend-deposit">$0.00</th><th id="lm-spend-total">$0.00</th><th></th></tr></tfoot></table></div>
+    </div>
+  </div>
+
+  {#- My licences -#}
+  <div class="lm-page" data-lm-pane="licences" hidden>
+    <div class="card table-card">
+      <div class="table-head"><h3>Licences</h3>
+        <div class="row-gap wrap lm-tools">
+          <button class="btn btn-sm" id="lm-add" type="button" hidden>Add existing licence</button>
+          <button class="btn btn-sm" id="lm-export" type="button">Export CSV</button>
+          <button class="btn btn-sm" id="lm-export-selected" type="button" disabled>Export selected</button>
+        </div>
+      </div>
+      <div class="lm-filters">
+        <label>Search<input class="input" id="lm-q" type="search" placeholder="IP, server, product, bundle, date"></label>
+        <label>Product<select class="input" id="lm-f-product"><option value="">All products</option></select></label>
+        <label>Status<select class="input select" id="lm-f-status"><option value="">All statuses</option><option value="active">Active</option><option value="expiring">Expiring soon</option><option value="expired">Expired</option><option value="cancelling">Cancelled (runs to end)</option><option value="cancelled">Ended</option><option value="missing">Not in panel</option><option value="unknown">No expiry date</option></select></label>
+        <label>Auto-renew<select class="input select" id="lm-f-auto"><option value="">All</option><option value="on">On</option><option value="off">Off</option></select></label>
+        <button class="btn btn-sm lm-reset" id="lm-reset" type="button">Clear filters</button>
+      </div>
+      <div class="table-wrap tall"><table id="lm-table"><thead><tr>
+        <th><input type="checkbox" id="lm-select-all" aria-label="Select all shown licences"></th>
+        <th>Licence</th><th>IP &amp; server</th><th>Status</th><th>Expires</th><th>Price / month</th><th>Auto-renew</th><th>Actions</th>
+      </tr></thead><tbody><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+      <p class="muted lm-foot" id="lm-count"></p>
+    </div>
+  </div>
+
+  {#- Buy -#}
+  <div class="lm-page" data-lm-pane="buy" hidden>
+    <div class="lm-grid lm-grid-even">
+      <form class="card table-card lm-form" id="lm-buy-form">
+        <div class="table-head"><h3>Order a licence</h3></div>
+        <div class="seg" id="lm-buy-kind">
+          <button class="seg-btn active" data-lm-kind="single" type="button">Single licence</button>
+          <button class="seg-btn" data-lm-kind="bundle" type="button">Bundle</button>
+        </div>
+        <label id="lm-buy-product-wrap">Product<select class="input" id="lm-buy-product"></select></label>
+        <label id="lm-buy-bundle-wrap" hidden>Bundle<select class="input" id="lm-buy-bundle"></select></label>
+        <div class="lm-two">
+          <label>Server IP<input class="input" id="lm-buy-ip" inputmode="decimal" placeholder="e.g. 203.0.113.10" required></label>
+          <label>Period<select class="input select" id="lm-buy-months"><option value="1">1 month</option></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="lm-buy-auto"><span>Turn on auto-renew for this licence</span></label>
+        <div class="subcard lm-summary" id="lm-buy-summary"></div>
+        <button class="btn btn-start" id="lm-buy-go" type="submit">Order licence</button>
+        <p class="muted">Paid from your reseller balance for the period you choose. You confirm the price first.</p>
+      </form>
+      <div class="card table-card lm-fill">
+        <div class="table-head"><h3>Price list</h3><label class="lm-inline-search"><input class="input" id="lm-price-q" type="search" placeholder="Search products" aria-label="Search products"></label></div>
+        <div class="table-wrap"><table id="lm-price-table"><thead><tr><th>Product</th><th>Per month</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+    <div class="card table-card">
+      <div class="table-head"><h3>Your bundles</h3><span class="muted">Created or removed in the reseller panel; shown here by itself.</span></div>
+      <div class="table-wrap"><table id="lm-bundle-table" class="lm-bundle-table"><thead><tr><th>Bundle</th><th>Includes</th><th>Per month</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  {#- Balance & invoices -#}
+  <div class="lm-page" data-lm-pane="billing" hidden>
+    <div class="card table-card lm-balance-card">
+      <div class="table-head"><h3>Reseller balance</h3></div>
+      <div class="lm-balance-row">
+        <p class="lm-balance" id="lm-balance">—</p>
+        <div><p class="muted" id="lm-balance-note"></p>
+        <p class="muted">Read live from your reseller account while this page is open. Top up in the reseller panel; the new balance shows here by itself.</p></div>
+      </div>
+    </div>
+    <div class="card table-card">
+      <div class="table-head"><h3>Invoices</h3><button class="btn btn-sm" id="lm-inv-export" type="button">Export CSV</button></div>
+      <div class="lm-filters">
+        <label>Search<input class="input" id="lm-inv-q" type="search" placeholder="Invoice no., IP, product"></label>
+        <label>Type<select class="input select" id="lm-inv-kind"><option value="">All</option><option value="purchase">New licence</option><option value="renewal">Renewal</option><option value="recharge">Recharge</option></select></label>
+        <label>From<input class="input" id="lm-inv-from" type="date"></label>
+        <label>To<input class="input" id="lm-inv-to" type="date"></label>
+        <button class="btn btn-sm lm-reset" id="lm-inv-reset" type="button">Clear filters</button>
+      </div>
+      <div class="table-wrap"><table id="lm-inv-table"><thead><tr><th>Invoice</th><th>Date</th><th>Type</th><th>Description</th><th>Period</th><th>Amount</th><th>PDF</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted lm-foot" id="lm-inv-count"></p>
+    </div>
+  </div>
+
+  {#- History -#}
+  <div class="lm-page" data-lm-pane="history" hidden>
+    <div class="card table-card">
+      <div class="table-head"><h3>Licence history</h3><div class="row-gap wrap lm-tools"><button class="btn btn-sm" id="lm-hist-export" type="button">Export CSV</button><button class="btn btn-sm btn-abort" id="lm-hist-clear" type="button" data-lm-admin hidden>Clear all history</button></div></div>
+      <div class="lm-filters">
+        <label>Licence<select class="input" id="lm-hist-licence"><option value="">All licences</option></select></label>
+        <label>Search<input class="input" id="lm-hist-q" type="search" placeholder="Action, IP, user, note"></label>
+        <label>From<input class="input" id="lm-hist-from" type="date"></label>
+        <label>To<input class="input" id="lm-hist-to" type="date"></label>
+        <button class="btn btn-sm lm-reset" id="lm-hist-reset" type="button">Clear filters</button>
+      </div>
+      <div class="table-wrap tall"><table id="lm-hist-table"><thead><tr><th>Date</th><th>Licence</th><th>Action</th><th>Details</th><th>Amount</th><th>By</th><th class="lm-trash-col" aria-label="Delete"></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  {#- Settings -#}
+  <div class="lm-page" data-lm-pane="settings" hidden>
+    <div class="lm-grid">
+      <div class="lm-col">
+      <form class="card table-card lm-form" id="lm-token-form" hidden>
+        <div class="table-head"><h3>Reseller token</h3></div>
+        <p class="muted" id="lm-token-state"></p>
+        <label>Token<input class="input" id="lm-token" type="password" autocomplete="off" placeholder="Paste your reseller token"></label>
+        <div class="row-gap wrap">
+          <button class="btn btn-blue" type="submit">Save token</button>
+          <button class="btn" id="lm-test" type="button">Test connection</button>
+          <button class="btn btn-abort" id="lm-token-clear" type="button">Remove token</button>
+        </div>
+        <p class="muted">Stored encrypted on the server, like your other passwords. It is never shown again or sent to the browser.</p>
+      </form>
+      <form class="card table-card lm-form" id="lm-prefs-form">
+        <div class="table-head"><h3>My expiry reminders</h3></div>
+        <label>Remind me this many days before expiry<input class="input" id="lm-p-days" type="number" min="0" max="365" required></label>
+        <label><span>Reminder stays (seconds) <small>· 0 = until you close it</small></span><input class="input" id="lm-p-seconds" type="number" min="0" max="86400" required></label>
+        <label class="check"><input type="checkbox" id="lm-p-on"><span>Show reminders after login and while signed in</span></label>
+        <button class="btn btn-blue" type="submit">Save reminders</button>
+        <p class="muted">Close hides a reminder until your next login. Snooze hides it for 24 hours; a new expiry date shows it again.</p>
+      </form>
+      </div>
+      <div class="lm-col">
+      <form class="card table-card lm-form" id="lm-auto-form" hidden>
+        <div class="table-head"><h3>Automation &amp; alerts</h3></div>
+        <label class="check"><input type="checkbox" id="lm-s-auto"><span><b>Automatic renewals</b> · renew licences that have auto-renew on</span></label>
+        <div class="lm-two">
+          <label>Renew this many days before expiry<input class="input" id="lm-s-days" type="number" min="0" max="30"></label>
+          <label>Max automatic spend per month ($)<input class="input" id="lm-s-limit" type="number" min="0" max="10000" step="0.01"></label>
+          <label>Warn when balance is below ($)<input class="input" id="lm-s-low" type="number" min="0" step="0.01"></label>
+          <label>Name on invoices<input class="input" id="lm-s-business" maxlength="100"></label>
+        </div>
+        <label>Alert emails (comma separated)<input class="input" id="lm-s-emails" placeholder="you@example.com"></label>
+        <p class="muted" id="lm-s-relay"></p>
+        <button class="btn btn-blue" type="submit">Save automation</button>
+      </form>
+      <div class="card table-card" id="lm-status-card" hidden>
+        <div class="table-head"><h3>Account status</h3><button class="btn btn-sm" id="lm-status-check" type="button">Check now</button></div>
+        <dl class="lm-facts" id="lm-status"><dt>Status</dt><dd class="muted">Press Check now</dd></dl>
+        <p class="muted">Read live from your reseller account (status, balance and level).</p>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  {#- Price list -#}
+  <div class="lm-page" data-lm-pane="prices" hidden>
+    <div class="card table-card">
+      <div class="table-head"><h3>Products</h3><label class="lm-inline-search"><input class="input" id="lm-pl-q" type="search" placeholder="Search products" aria-label="Search products"></label></div>
+      <p class="muted lm-sub-note">Monthly prices from the reseller panel's price list (14 Nov 2026).</p>
+      <div class="lm-cards" id="lm-pl-products"></div>
+    </div>
+    <div class="card table-card">
+      <div class="table-head"><h3>Your bundles</h3><span class="muted" id="lm-pl-bundle-note"></span></div>
+      <div class="lm-cards" id="lm-pl-bundles"></div>
+    </div>
+  </div>
+
+  {#- Commands -#}
+  <div class="lm-page" data-lm-pane="commands" hidden>
+    <div class="card table-card">
+      <div class="table-head"><h3>Licence commands</h3>
+        <div class="row-gap wrap"><label class="lm-inline-search"><input class="input" id="lm-cmd-q" type="search" placeholder="Search commands" aria-label="Search commands"></label>
+          <button class="btn btn-sm" id="lm-cmd-open" type="button">Open all</button><button class="btn btn-sm" id="lm-cmd-close" type="button">Close all</button></div>
+      </div>
+      <p class="muted lm-sub-note">Every command from the provider's documentation (docs.license.cheap). Run them as root over SSH.</p>
+      <div class="lm-cmd-cols" id="lm-cmd-cols"></div>
+    </div>
+  </div>
+</section>
+{% endmacro %}

@@ -1,0 +1,71 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>Cloudflare Cache Purger</h1><p>Flush Cloudflare edge cache and optionally deep-clean WordPress &amp; server caches.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Purge Queue</span><span class="stat-v accent" id="pur-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="pur-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Purged</span><span class="stat-v ok" id="pur-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Failed</span><span class="stat-v danger" id="pur-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="pur-status">Ready.</span><span class="pct" id="pur-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="pur-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="pur-start">Start Cache Purge</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="purge" disabled>Abort</button>
+{% endmacro %}
+
+{% macro source() %}
+  <div class="subcard">
+    <span class="subcard-title">Load Source</span>
+    <div class="row-gap wrap">
+      <select id="pur-account" class="select"></select>
+    </div>
+    <div class="row-gap wrap mt">
+      <button class="btn btn-sm" data-act="pur-fetch-zones">Load Account Zones</button>
+      <select id="pur-whm-filter" class="select sm">
+        <option value="ALL">WHM: All</option>
+        <option value="ACTIVE">WHM: Active</option>
+        <option value="SUSPENDED">WHM: Suspended</option>
+      </select>
+      <button class="btn btn-sm" data-act="pur-fetch-whm">Import from WHM</button>
+    </div>
+    <span class="muted" id="pur-whm-info"></span>
+    <label class="check mt"><input type="checkbox" id="pur-deep"><span>Extended Deep Server &amp; WordPress Cleanup</span></label>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Domains to Purge</h3><span class="muted" id="pur-qcount">0 domains</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="pur-domains">Import</button>
+    <button class="btn btn-sm" data-paste="pur-domains">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="pur-domains">Clear</button>
+  </div>
+  <textarea id="pur-domains" class="mono" spellcheck="false" placeholder="domain per line"></textarea>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Purge Results</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="purge">View Summary</button><button class="btn btn-sm" data-export="purge">Export CSV</button></div></div>
+    <div class="table-wrap">
+      <table id="pur-table"><thead><tr><th>#</th><th>Domain</th><th>Zone ID</th><th>CF Account</th><th>Status</th><th>Message</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="pur">Clear</button></div>
+    <div class="console mono" id="pur-console"></div>
+  </div>
+{% endmacro %}

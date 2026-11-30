@@ -1,0 +1,108 @@
+{# HOSTPILOT ("Tangerine & Cream") - page layouts.
+   Every control lives in templates/parts/*.html (shared with the other designs); this file only decides WHERE
+   the pieces go. Layout of a tool page:
+     hero card (icon, title, one line, a ribbon of live numbers)
+     -> numbered step cards -> results / console tabs
+     -> a floating command dock (progress + Abort + Start) that stays at the bottom of the window.
+   The dock is the LAST child of the view, so `position: sticky; bottom` keeps it in view while you scroll. #}
+
+{% macro queue(p, name, first=False, stats_id=None, mode=False, cols=[], outs=[]) %}
+    {%- set ns = namespace(n=0) -%}
+    {%- for c in cols %}{% if c[0] != 'wide' %}{% set ns.n = ns.n + 1 %}{% endif %}{% endfor %}
+    <section class="view{{ ' active' if first }}" id="view-{{ name }}">
+      <header class="view-head hero card">
+        {{ p.head() }}
+        <div class="vh-stats"{% if stats_id %} id="{{ stats_id }}"{% endif %}>
+          {{ p.stats() }}
+        </div>
+      </header>
+
+      {% if mode %}<div class="modebar card">
+        {{ p.mode() }}
+      </div>
+
+      {% endif %}<div class="setup" data-cols="{{ ns.n }}">
+        {% for c in cols %}
+        {% if c[0] == 'wide' %}<div class="col wide">
+          {% for s in c[1] %}{{ p[s]() }}
+          {% endfor %}
+        </div>
+        {% else %}<div class="col">
+          {% for s in c %}{% if s == 'queue' %}<div class="subcard step-queue">
+            {{ p.queue() }}
+          </div>
+          {% else %}{{ p[s]() }}
+          {% endif %}{% endfor %}
+        </div>
+        {% endif %}{% endfor %}
+      </div>
+
+      <div class="outputs">
+        {% for o in outs %}{{ p[o[0]](tab=o[1]) }}
+        {% endfor %}
+      </div>
+
+      <div class="runbar card">
+        <span class="rb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <div class="rb-progress">
+          {{ p.progress() }}
+        </div>
+        <div class="rb-actions">
+          {{ p.abort() }}
+          {{ p.start() }}
+        </div>
+      </div>
+    </section>
+{% endmacro %}
+
+{# Scan -> select -> act tools: a scan card, the table with its select toolbar inside, and the action dock #}
+{% macro flow_wp(p, first=False) %}
+    <section class="view flow{{ ' active' if first }}" id="view-wp">
+      <header class="view-head hero card">{{ p.head() }}</header>
+      {{ p.scan(cls='card wp-strip wp-wrap step scanbar') }}
+      <div class="outputs">
+        {{ p.out_table(tab='Users', toolbar=p.pick(cls='wp-strip wp-wrap toolbar step')) }}
+        {{ p.out_console(tab='Console') }}
+      </div>
+      {{ p.apply(cls='card wp-strip wp-wrap step dock') }}
+    </section>
+{% endmacro %}
+
+{% macro flow_redirect(p, first=False) %}
+    <section class="view flow{{ ' active' if first }}" id="view-redirect">
+      <header class="view-head hero card">{{ p.head() }}</header>
+      {{ p.scan(cls='card wp-strip wp-wrap step scanbar') }}
+      {% set toolbar %}<div class="wp-strip wp-wrap toolbar step" id="rd-controls" hidden>
+        {{ p.sel_a() }}
+        {{ p.sel_b() }}
+      </div>{% endset %}
+      <div class="outputs">
+        {{ p.out_table(tab='Sites', toolbar=toolbar) }}
+        {{ p.out_console(tab='Console') }}
+      </div>
+      <div class="card wp-strip wp-wrap step dock" id="rd-dock" data-follows="rd-controls" hidden>
+        <div class="wp-inline"><span class="strip-lbl">Action</span></div>
+        {{ p.act() }}
+      </div>
+    </section>
+{% endmacro %}
+
+{% macro flow_suspend(p, first=False) %}
+    <section class="view flow{{ ' active' if first }}" id="view-suspend">
+      <header class="view-head hero card">{{ p.head() }}</header>
+      {{ p.scan(cls='card wp-strip wp-wrap step scanbar') }}
+      {% set toolbar %}<div class="wp-strip wp-wrap toolbar step" id="sus-controls" hidden>
+        {{ p.sel_a() }}
+        {{ p.sel_b() }}
+      </div>{% endset %}
+      <div class="outputs">
+        {{ p.out_table(tab='Accounts', toolbar=toolbar) }}
+        {{ p.out_console(tab='Console') }}
+      </div>
+      <div class="card wp-strip wp-wrap step dock" id="sus-dock" data-follows="sus-controls" hidden>
+        <div class="wp-inline"><span class="strip-lbl">Action</span></div>
+        {{ p.reason() }}
+        {{ p.act() }}
+      </div>
+    </section>
+{% endmacro %}

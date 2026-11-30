@@ -1,0 +1,15 @@
+{
+  "cf_accounts": [],
+  "whm_servers": [],
+  "whm_config": {
+    "host": "",
+    "port": 2087,
+    "token": "",
+    "username": "root"
+  },
+  "settings": {
+    "output_dir": "",
+    "validity_days": 5475,
+    "rsa_key_size": 2048
+  }
+}

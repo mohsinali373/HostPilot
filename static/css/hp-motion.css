@@ -1,0 +1,59 @@
+/* ==========================================================================
+   HostPilot  — extra motion. Only transform / opacity /
+   box-shadow on small elements; everything stops for prefers-reduced-motion
+   (hp-base.css). hp.js adds .running / .done on the dock and .tilting on cards.
+   ========================================================================== */
+
+/* tool icon in the hero: floats, and a light sweeps across it now and then */
+.vh-ico { position: relative; overflow: hidden; animation: icoIn .7s var(--spring) .1s backwards, icoFloat 5s ease-in-out 1s infinite; }
+@keyframes icoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.vh-ico::after { content: ""; position: absolute; inset: -20%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%);
+  transform: translateX(-120%); animation: icoShine 6s ease-in-out 1.4s infinite; }
+@keyframes icoShine { 0%, 70% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+
+/* live numbers arrive one after the other */
+.view.active .vh-stats .stat { animation: pop .55s var(--spring) backwards; }
+.view.active .vh-stats .stat:nth-child(2) { animation-delay: .06s; }
+.view.active .vh-stats .stat:nth-child(3) { animation-delay: .12s; }
+.view.active .vh-stats .stat:nth-child(4) { animation-delay: .18s; }
+.view.active .vh-stats .stat:nth-child(n+5) { animation-delay: .24s; }
+
+/* the step tab drops onto its card */
+.view.active .setup .col > .subcard::after { animation: tabIn .6s var(--spring) .25s backwards; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(-10px) scale(.8); } to { opacity: 1; transform: none; } }
+
+/* command dock: a breathing ember ring while a run is going, a green glow when it ends */
+.runbar.running { animation: dockRun 2.4s ease-in-out infinite; }
+@keyframes dockRun {
+  0%, 100% { box-shadow: 0 24px 50px -20px rgba(43, 29, 20, .75), 0 0 0 1px rgba(255, 178, 122, .25); }
+  50% { box-shadow: 0 24px 50px -20px rgba(43, 29, 20, .75), 0 0 0 1px rgba(255, 178, 122, .6), 0 0 34px -6px rgba(245, 132, 63, .65); }
+}
+.runbar.done { animation: dockDone 2.2s ease-out; }
+@keyframes dockDone {
+  0% { box-shadow: 0 24px 50px -20px rgba(43, 29, 20, .75), 0 0 0 1px rgba(132, 205, 138, .9), 0 0 0 0 rgba(132, 205, 138, .6); }
+  40% { box-shadow: 0 24px 50px -20px rgba(43, 29, 20, .75), 0 0 0 1px rgba(132, 205, 138, .8), 0 0 0 14px rgba(132, 205, 138, 0); }
+  100% { box-shadow: 0 24px 50px -20px rgba(43, 29, 20, .75), 0 0 0 1px rgba(255, 178, 122, .16); }
+}
+.runbar.done .rb-ico { background: var(--grad-ok); transition: background .3s; }
+.runbar .bar-fill { transition: width .6s var(--spring); }
+
+/* sidebar: the icon gives a small press, the active item's icon has a slow glow */
+.nav-btn:active svg, .nav-sub-btn:active { transform: scale(.88); }
+.nav-btn.active svg { animation: navGlow 3s ease-in-out infinite; }
+@keyframes navGlow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 240, 225, 0)); } 50% { filter: drop-shadow(0 0 5px rgba(255, 240, 225, .8)); } }
+
+/* sound button: the waves pulse while sound is on */
+.tb-sound[aria-pressed="true"] .ic-on path:last-child { animation: wave 1.8s ease-in-out infinite; transform-origin: 30% 50%; }
+@keyframes wave { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* buttons: a press that feels physical */
+.btn:active, .tb-btn:active, .seg-btn:active, .out-tab:active { transition-duration: .08s; }
+
+/* the open dropdown arrow bounces once */
+.dd.open .dd-caret { animation: caretPop .45s var(--spring); }
+@keyframes caretPop { 0% { transform: rotate(0); } 60% { transform: rotate(200deg); } 100% { transform: rotate(180deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-ico, .vh-ico::after, .runbar.running, .nav-btn.active svg, .tb-sound .ic-on path { animation: none !important; }
+}

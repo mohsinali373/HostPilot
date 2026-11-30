@@ -1,0 +1,114 @@
+/* ==========================================================================
+   HostPilot — dark theme ("Ember Night"): espresso glass, glowing tangerine.
+   Switched by the top-bar sun / moon (app.js sets <html data-theme>, saved per user).
+   Mostly token values; the few rules below re-tint what is not a token.
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --bg: #130d09;
+  --paper: #2a1d14;
+  --paper-rgb: 46 32 23;
+  --tint-rgb: 56 40 29;
+  --shade-rgb: 255 224 196;
+
+  --surface: rgba(40, 28, 20, .66);
+  --surface-solid: #21170f;
+  --surface-2: rgba(50, 35, 25, .62);
+  --surface-strong: rgba(33, 23, 16, .95);
+  --glass-edge: rgba(255, 224, 196, .10);
+  --thead: rgba(35, 24, 17, .97);
+  --border: rgba(255, 224, 196, .08);
+  --border-strong: rgba(255, 224, 196, .16);
+
+  --text: #f8ede1;
+  --text-2: #d2bca9;
+  --text-3: #a68f7b;
+
+  --brand: #f5843f;
+  --brand-2: #ffa060;
+  --brand-ink: #ffa877;
+  --brand-soft: rgba(245, 132, 63, .16);
+  --accent: #f6ad78;
+  --purple: #d9ad86;
+  --mango: #f39a52;
+  --grad-dark: linear-gradient(135deg, #6a4831 0%, #45301f 100%);
+  --grad-purple: linear-gradient(135deg, #8a5c3a 0%, #5f3e27 100%);
+
+  --ok: #84cd8a;      --ok-soft: rgba(132, 205, 138, .14);
+  --warn: #f1bd66;    --warn-soft: rgba(241, 189, 102, .14);
+  --danger: #f6836f;  --danger-soft: rgba(246, 131, 111, .14);
+
+  --clay: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 2px rgba(0, 0, 0, .35), 0 6px 14px -8px rgba(0, 0, 0, .7);
+  --clay-hover: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 4px rgba(0, 0, 0, .35), 0 14px 26px -10px rgba(245, 132, 63, .35);
+  --clay-press: inset 0 2px 6px rgba(0, 0, 0, .45);
+  --inset: inset 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow: 0 1px 1px rgba(0, 0, 0, .25), 0 22px 46px -26px rgba(0, 0, 0, .85);
+  --shadow-lg: 0 30px 70px -20px rgba(0, 0, 0, .8), 0 0 50px -24px rgba(245, 132, 63, .35);
+  --ring: 0 0 0 3px rgba(245, 132, 63, .32);
+}
+
+/* atmosphere: embers in the dark instead of morning light */
+[data-theme="dark"] .hp-atmos .a1 { background: rgba(245, 132, 63, .20); }
+[data-theme="dark"] .hp-atmos .a2 { background: rgba(190, 90, 35, .16); }
+[data-theme="dark"] .hp-atmos .a3 { background: rgba(255, 150, 80, .07); }
+[data-theme="dark"] .hp-atmos::after { mix-blend-mode: overlay; opacity: .5; }
+
+/* glass rim: a faint warm hairline */
+[data-theme="dark"] :is(.card, .modal, .cmdk, .wpr-site, .setup .col > .subcard)::before {
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, -60%), rgba(245, 132, 63, .7), transparent 60%),
+    linear-gradient(160deg, rgba(255, 224, 196, .16), rgba(255, 224, 196, .03) 45%, rgba(245, 132, 63, .18));
+}
+
+/* shell */
+[data-theme="dark"] .sidebar {
+  background:
+    radial-gradient(420px 260px at 0% 0%, rgba(245, 132, 63, .22), transparent 70%),
+    linear-gradient(180deg, #1c130d 0%, #110b07 100%);
+}
+[data-theme="dark"] .topbar.scrolled { background: rgba(19, 13, 9, .78); box-shadow: 0 12px 30px -20px rgba(0, 0, 0, .8); }
+[data-theme="dark"] :is(.tb-search, .tb-btn, .scope-btn) { background: rgb(var(--paper-rgb) / .75); }
+[data-theme="dark"] kbd { background: rgb(var(--tint-rgb)); }
+[data-theme="dark"] .vh-ico, [data-theme="dark"] .rb-ico { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 26px -4px rgba(245, 132, 63, .65); }
+
+/* numbers glow a little */
+[data-theme="dark"] .stat-v { text-shadow: 0 0 22px color-mix(in srgb, currentColor 35%, transparent); }
+[data-theme="dark"] .vh-stats .stat:hover { background: rgb(var(--tint-rgb) / .5); }
+
+/* output tabs: the open tab is lit tangerine */
+[data-theme="dark"] .out-tabs { background: rgba(0, 0, 0, .22); }
+[data-theme="dark"] .out-tab:hover { background: rgb(var(--tint-rgb) / .7); }
+[data-theme="dark"] .out-tab.on { background: var(--grad-brand); color: #fff; box-shadow: 0 8px 20px -8px rgba(245, 132, 63, .7); }
+[data-theme="dark"] .out-tab.on::after { background: #fff3e4; }
+
+/* command dock floats a little higher above the page */
+[data-theme="dark"] .runbar, [data-theme="dark"] .view.flow .dock {
+  background: linear-gradient(120deg, rgba(44, 30, 21, .96), rgba(24, 16, 11, .97));
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 178, 122, .2), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* the step numbers */
+[data-theme="dark"] .setup .col > .subcard::after, [data-theme="dark"] .setup > .step::after { box-shadow: 0 0 0 4px var(--bg), 0 0 18px -2px rgba(245, 132, 63, .7); }
+
+/* fields */
+[data-theme="dark"] :is(textarea, .input, .select, .dd-btn, .paste-box):focus { background: rgb(var(--paper-rgb)); }
+[data-theme="dark"] .seg { background: rgba(0, 0, 0, .22); }
+[data-theme="dark"] .seg-btn.active { background: rgb(var(--tint-rgb)); color: var(--brand-ink); }
+[data-theme="dark"] .console { background: #0e0906; border-color: rgba(255, 178, 122, .16); }
+[data-theme="dark"] .tip { background: rgba(255, 244, 232, .96); color: #2b1d14; }
+[data-theme="dark"] .tip b { color: #b2450f; }
+[data-theme="dark"] .tip span { color: #5f4a3a; }
+[data-theme="dark"] .modal-overlay, [data-theme="dark"] .cmdk-overlay { background: rgba(0, 0, 0, .55); }
+[data-theme="dark"] tbody tr:hover { background: rgba(245, 132, 63, .08); }
+
+/* sun / moon swap */
+.tb-theme svg { position: absolute; transition: transform .6s var(--spring), opacity .3s; }
+.tb-theme .ic-sun { color: #e07a2c; }
+.tb-theme .ic-moon { color: var(--brand-ink); }
+[data-theme="light"] .tb-theme .ic-moon { opacity: 0; transform: rotate(-120deg) scale(.3); }
+[data-theme="dark"] .tb-theme .ic-sun { opacity: 0; transform: rotate(120deg) scale(.3); }
+
+/* the switch fades instead of snapping (ui.js adds .theme-fade for 0.7 s) */
+html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .55s ease, color .55s ease, border-color .55s ease, box-shadow .55s ease, fill .55s ease, stroke .55s ease !important;
+}

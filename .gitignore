@@ -1,0 +1,35 @@
+# ---- never commit: credentials, keys and the user database ----
+config.json
+auth_db.json
+secret.key
+*.key
+*.sqlite
+*.sqlite-journal
+*.sql
+.env
+
+# ---- runtime data written by the tools (reports, run history, inventories) ----
+Migration Data/
+Rebuild Data/
+Progress Data/
+Licence Data/
+Terminal Data/
+Sites SSL Data/
+logs/
+tmp/
+app.pid
+*.log
+
+# ---- python ----
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# ---- local backups / editors / OS ----
+*.bak
+*.backup
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

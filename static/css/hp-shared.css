@@ -1,0 +1,16 @@
+/* ==========================================================================
+   HostPilot — (5/5: shared tool sheets)
+   updates.css, licences.css and terminal.css are shared by every design and
+   mostly follow the tokens. This file only re-tints the few colours they
+   hard-code (the navy terminal / command blocks) to espresso. Loaded after them.
+   ========================================================================== */
+
+.lm-cmds code, .lm-cmd-row code, .term-log-out { background: #20160f; color: #efe0cd; }
+.term-tab.active { background: #20160f; color: #fbefe0; border-color: #20160f; }
+.term-stage { background: #20160f; box-shadow: inset 0 0 0 1px rgba(255, 178, 122, .14), 0 18px 40px -18px rgba(43, 29, 20, .55); }
+.term-empty { color: #d9c4ad; }
+.term-empty svg { color: var(--tangerine-2); }
+.term-empty b { color: #fff6ea; }
+.term-lock { background: color-mix(in srgb, var(--cream) 40%, transparent); }
+.term-lock-box { box-shadow: var(--shadow-lg); }
+.term-lock-box svg { color: var(--tangerine); }

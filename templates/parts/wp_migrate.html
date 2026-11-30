@@ -1,0 +1,186 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>WordPress Migration &amp; Cleanup</h1><p>Pick the websites, pick the new server, press start. Cleaning, the database export and the copy all run <b>on the servers</b> — nothing is downloaded here.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Sites</span><span class="stat-v accent" id="wpm-total">0</span></div>
+  <div class="stat"><span class="stat-k">Completed</span><span class="stat-v ok" id="wpm-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Running</span><span class="stat-v warn" id="wpm-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Failed</span><span class="stat-v danger" id="wpm-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="wpm-status">Ready. Pick the old server and fetch its WordPress sites.</span><span class="pct" id="wpm-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="wpm-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="wpm-start">Start Bulk Migration &amp; Cleanup</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="wp_migrate" disabled>Abort</button>
+{% endmacro %}
+
+{% macro source() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(1) }}Old Server (Source)</span>
+    <select id="wpm-src-server" class="select"></select>
+    <button class="btn btn-purple btn-block mt-sm" data-act="wpm-fetch-sites">Fetch WordPress Sites</button>
+    <span class="muted" id="wpm-whm-info">No sites fetched yet.</span>
+
+    <div class="seg mt-sm" id="wpm-filter-seg">
+      <button class="seg-btn active" data-wpm-filter="ALL" type="button">All (<span id="wpm-cnt-all">0</span>)</button>
+      <button class="seg-btn" data-wpm-filter="ACTIVE" type="button">Active (<span id="wpm-cnt-active">0</span>)</button>
+      <button class="seg-btn" data-wpm-filter="SUSPENDED" type="button">Suspended (<span id="wpm-cnt-susp">0</span>)</button>
+    </div>
+    <input id="wpm-filter" class="input sm-input mt-sm" placeholder="Filter domain or cPanel user…" />
+
+    <div class="queue-head compact mt-sm">
+      <div class="row-gap">
+        <button class="btn btn-xs" data-act="wpm-sel-all" type="button">Select All</button>
+        <button class="btn btn-xs" data-act="wpm-sel-none" type="button">Clear</button>
+        <button class="btn btn-xs" data-act="wpm-toggle-manual" type="button" title="Toggle manual text paste area">Manual / Paste</button>
+      </div>
+      <span class="muted font-bold" id="wpm-sel-count">0 selected</span>
+    </div>
+
+    <div class="table-wrap short mt-xs" id="wpm-sites-wrap" style="max-height: 220px; overflow-y: auto;">
+      <table id="wpm-sites-table">
+        <thead><tr><th class="chk"><input type="checkbox" id="wpm-picker-all"></th><th>Site Domain</th><th>cPanel User</th><th>Status</th></tr></thead>
+        <tbody><tr><td colspan="4" class="muted" style="text-align:center; padding:12px;">Select source server and click Fetch.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div id="wpm-manual-wrap" hidden class="mt-sm">
+      <div class="mini-actions">
+        <button class="btn btn-sm" data-import="wpm-domains" type="button">Import File</button>
+        <button class="btn btn-sm" data-paste="wpm-domains" type="button">Paste</button>
+        <button class="btn btn-sm danger-text" data-clear="wpm-domains" type="button">Clear</button>
+        <button class="btn btn-sm" data-act="wpm-inspect" type="button">Inspect first</button>
+      </div>
+      <textarea id="wpm-domains" class="mono" spellcheck="false" placeholder="example.com" style="height: 100px; margin-top: 4px;"></textarea>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro package() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(2) }}Sites at once &amp; WordPress package</span>
+    <div class="field"><label>Sites at once</label>
+      <select id="wpm-parallel" class="select"><option value="1">1</option><option value="2">2</option><option value="3" selected>3 (recommended)</option><option value="5">5</option><option value="10">10</option><option value="9999">Max - all at once (heavy)</option></select>
+    </div>
+    <div class="field"><label>WordPress core package (.zip)</label></div>
+    <div class="dropzone" id="wpm-drop" style="cursor: pointer;" title="Click to browse or drop file here">
+      <input type="file" id="wpm-file" accept=".zip" hidden />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span class="dz-title">Drop WordPress .zip here</span>
+      <span class="dz-sub">must contain a fresh wp-config.php · deleted after a fully successful run</span>
+      <button type="button" class="btn btn-xs btn-blue mt-xs" id="wpm-browse-btn">Browse Local File</button>
+      <div class="dz-bar" id="wpm-dz-bar" hidden><div class="dz-bar-fill" id="wpm-dz-fill"></div></div>
+    </div>
+    <div class="wp-inline mt-sm" id="wpm-pkg-row" hidden>
+      <select id="wpm-wp-zip" class="select sm"></select>
+      <button class="btn btn-sm danger-text" data-act="wpm-zip-delete" type="button">Remove</button>
+    </div>
+    <span class="muted" id="wpm-wp-hint">Drop your WordPress zip (with a fresh wp-config.php). It is not kept after a successful run — upload it again next time.</span>
+  </div>
+{% endmacro %}
+
+{% macro dest() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(3) }}Destination Server &amp; cPanel Credentials</span>
+    <select id="wpm-dest-server" class="select"></select>
+
+    <div class="btn-pair mt-sm">
+      <button class="btn btn-ghost btn-block mt-sm" id="wpm-conn-btn" data-act="wpm-toggle-conn" type="button">Connect Servers (Test Connection)</button>
+      <button class="btn btn-blue btn-block" id="wpm-health-btn" data-act="wpm-health" type="button">Check Disk &amp; Load (both servers)</button>
+    </div>
+    <span class="muted" id="wpm-conn-info">Not connected — the migration needs this link open.</span>
+
+    <div class="field mt-sm">
+      <label>cPanel Contact Email <span class="muted">(applied to all newly created accounts)</span></label>
+      <input id="wpm-cp-email" class="input sm-input" placeholder="admin@yourcompany.com" />
+    </div>
+    <div class="field mt-sm">
+      <div class="row-gap" style="justify-content: space-between; align-items: center;">
+        <label>cPanel Password <span class="muted">(same password for all created accounts)</span></label>
+        <div class="row-gap">
+          <button type="button" class="btn btn-xs" id="wpm-pw-gen" title="Generate strong random password">Generate</button>
+          <button type="button" class="btn btn-xs" id="wpm-pw-toggle" title="Show or hide password">Show</button>
+        </div>
+      </div>
+      <input id="wpm-cp-pass" class="input sm-input" type="password" placeholder="Leave empty for unique random password per site" />
+    </div>
+    <div class="field mt-sm">
+      <label>WHM Package / Plan</label>
+      <input id="wpm-plan" class="input sm-input" value="default" />
+    </div>
+    <label class="check mt-sm"><input type="checkbox" id="wpm-create-acct" checked><span>Create cPanel account if it does not exist</span></label>
+    <label class="check mt-sm"><input type="checkbox" id="wpm-overwrite"><span>Overwrite destination public_html if files exist</span></label>
+  </div>
+{% endmacro %}
+
+{% macro engine() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(4) }}Cleanup Engine</span>
+    <div class="run-options">
+      <label class="check"><input type="checkbox" id="wpm-toolkit" checked><span><b>Scan the site in WP Toolkit</b><em>Registers it and runs the scan. If the scan fails the tool rechecks every earlier step and repairs it.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpm-apply-security" checked><span><b>Apply the WP Toolkit security measures</b><em>All 18 measures, written in WP Toolkit's own format so its Security tab shows them ticked.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpm-remove-threats" checked><span><b>Remove what the virus scans find</b><em>High-risk files come out of wp-content into quarantine and infected database rows are dropped from the dump. Leave it off and nothing is touched — everything still lands in the report either way.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpm-prune-images" checked><span><b>Move unused images out of uploads</b><em>Images that the database never mentions are moved out of wp-content/uploads (kept in the run's removed/images folder). Untick it to leave every image where it is; the rest of the cleaning still runs.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpm-auto-cleanup" checked><span><b>Auto cleanup after the migration</b><em>Removes the backup and scratch from both servers. Leave it off and the report lists every leftover file per site so you can check them yourself. Scan reports are always kept inside the tool.</em></span></label>
+    </div>
+
+    <details class="mt-sm" style="font-size: 13px;">
+      <summary style="cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 500; padding: 4px 0;">
+        Advanced Cleanup Rules (defaults are fine)
+      </summary>
+      <div class="mt-xs" style="padding-top: 6px; border-top: 1px dashed var(--border);">
+        <div class="field">
+          <label>Uploads folders to keep</label>
+          <div class="muted" style="font-size: 11px; margin-bottom: 4px;">Example: elementor, woocommerce_uploads, wpforms</div>
+          <input id="wpm-keep-dirs" class="input sm-input" value="elementor"
+                 placeholder="elementor, woocommerce_uploads, wpforms" />
+        </div>
+        <label class="check mt-xs"><input type="checkbox" id="wpm-foreign-tables" checked><span>Drop tables that belong to another site (different prefix)</span></label>
+        <label class="check mt-xs"><input type="checkbox" id="wpm-unknown-tables"><span>Drop tables the tool could not identify</span></label>
+        <label class="check mt-xs"><input type="checkbox" id="wpm-deactivate" checked><span>Deactivate all plugins at the end</span></label>
+      </div>
+    </details>
+  </div>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Sites Results</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="wp_migrate">View Summary</button><button class="btn btn-sm" data-export="wp_migrate">Export CSV</button><button class="btn btn-sm" data-clear-results="wp_migrate">Clear</button></div></div>
+    <div class="table-wrap">
+      <table id="wpm-table"><thead><tr><th>#</th><th>Website</th><th>New user</th><th>Step</th><th>Status</th><th>Details</th><th>Time</th><th>Report</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_reports(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Cleanup Reports &amp; Junk Purge</h3>
+      <div class="row-gap">
+        <button class="btn btn-sm" data-act="wpm-jobs-refresh">Refresh</button>
+        <button class="btn btn-sm btn-purple" data-act="wpm-jobs-purge-junk" title="Purge the junk of every ticked site that still has some">Purge Junk Files</button>
+        <button class="btn btn-sm danger-text" data-act="wpm-jobs-delete">Delete Reports</button>
+      </div>
+    </div>
+    <p class="muted logs-hint" id="wpm-job-hint" hidden></p>
+    <div class="table-wrap">
+      <table id="wpm-jobs-table"><thead><tr><th class="chk"><input type="checkbox" id="wpm-jobs-all"></th><th>Site</th><th>Steps</th><th>Junk left</th><th>Run</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Execution Console</span><button class="btn btn-sm" data-clearcon="wpm">Clear</button></div>
+    <div class="console mono" id="wpm-console"></div>
+  </div>
+{% endmacro %}

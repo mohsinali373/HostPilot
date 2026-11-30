@@ -1,0 +1,75 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1 id="wp-title">WordPress Management</h1><p>Scan every WordPress user across your sites, then change password, username, display name or email for the exact users you choose.</p></div>
+{% endmacro %}
+
+{% macro scan(cls='card wp-strip wp-wrap') %}
+  <div class="{{ cls }}">
+    <div class="wp-inline"><span class="strip-lbl">{{ stp(1) }}Scan</span>
+      <label class="radio-inline"><input type="radio" name="wp-target" value="ALL" checked><span>All sites</span></label>
+      <label class="radio-inline"><input type="radio" name="wp-target" value="LIST"><span>Paste list</span></label>
+    </div>
+    <textarea id="wp-sites" class="paste-box" spellcheck="false" placeholder="Paste sites, one per line" hidden></textarea>
+    <div class="wp-inline"><span class="strip-lbl">Server</span><select id="wp-server" class="select sm" aria-label="Server to scan"><option value="">All servers</option></select></div>
+    <button class="btn btn-blue" data-act="wp-scan">Scan Users</button>
+  </div>
+{% endmacro %}
+
+{% macro pick(cls='card wp-strip wp-wrap') %}
+  <div class="{{ cls }}" id="wp-filter" hidden>
+    <div class="wp-inline"><span class="strip-lbl">{{ stp(2) }}Select</span>
+      <select id="wp-role" class="select sm"><option value="">All roles</option></select>
+      <button class="btn btn-sm" data-act="wp-select-role">Select role</button>
+    </div>
+    <div class="wp-inline">
+      <input id="wp-manual-ids" class="input sm-input" placeholder="Manual IDs e.g. 1, 5, 12">
+      <button class="btn btn-sm" data-act="wp-select-ids">Select IDs</button>
+    </div>
+    <div class="wp-inline"><select id="wp-f-server" class="select sm" aria-label="Filter by server"><option value="">All servers</option></select></div>
+    <div class="wp-inline"><input id="wp-search" class="input sm-input" placeholder="Search login / site / email…"></div>
+    <div class="wp-inline push">
+      <button class="btn btn-sm" data-act="wp-select-all">All</button>
+      <button class="btn btn-sm" data-act="wp-select-none">Clear</button>
+      <span class="muted" id="wp-sel-count">0 selected</span>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro apply(cls='card wp-strip wp-wrap') %}
+  <div class="{{ cls }}" id="wp-action" hidden>
+    <div class="wp-inline"><span class="strip-lbl">{{ stp(3) }}Action</span>
+      <div class="seg" id="wp-op-seg">
+        <button class="seg-btn active" data-wp-op="password">Password</button>
+        <button class="seg-btn" data-wp-op="username">Username</button>
+        <button class="seg-btn" data-wp-op="display">Display / Nickname</button>
+        <button class="seg-btn" data-wp-op="email">Email</button>
+        <button class="seg-btn" data-wp-op="delete">Delete</button>
+      </div>
+    </div>
+    <div class="wp-inline grow"><label id="wp-value-label" class="strip-lbl">New Password</label><input id="wp-value" class="input" placeholder="Enter new password"></div>
+    <button class="btn btn-start" data-act="wp-apply">Apply to Selected</button>
+  </div>
+{% endmacro %}
+
+{% macro out_table(tab='', toolbar='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3 id="wp-results-title">WordPress Users</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="wp">View Summary</button><button class="btn btn-sm" data-export="wp">Export CSV</button></div></div>
+    {{ toolbar|safe }}
+    <div class="progress-head slim"><span id="wp-status">Click "Scan Users" to list every WordPress user across your sites.</span><span class="pct" id="wp-pct"></span></div>
+    <div class="bar slim"><div class="bar-fill" id="wp-bar"></div></div>
+    <div class="table-wrap tall">
+      <table id="wp-table"><thead><tr>
+        <th class="chk"><input type="checkbox" id="wp-check-all"></th>
+        <th>Site</th><th>Server</th><th>ID</th><th>Login</th><th>Display Name</th><th>Email</th><th>Roles</th><th>Status</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="wp">Clear</button></div>
+    <div class="console mono" id="wp-console"></div>
+  </div>
+{% endmacro %}

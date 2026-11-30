@@ -1,0 +1,125 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>WP Site Builder</h1><p>Put a new WordPress site live — cPanel account or subdomain, database, WordPress, Cloudflare, then a WP Toolkit scan and every security measure.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Sites in Run</span><span class="stat-v accent" id="sb-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="sb-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Live &amp; Secured</span><span class="stat-v ok" id="sb-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Failed</span><span class="stat-v danger" id="sb-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="sb-status">Ready. Fill in the form and click Create Sites.</span><span class="pct" id="sb-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="sb-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="sb-start">Create Sites</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="site_builder" disabled>Abort</button>
+{% endmacro %}
+
+{% macro mode() %}
+  <div class="seg" id="sb-mode-seg">
+    <button class="seg-btn active" data-sb-mode="new" type="button">New Domain Add</button>
+    <button class="seg-btn" data-sb-mode="sub" type="button">Subdomain Add</button>
+  </div>
+  <p class="muted" id="sb-mode-desc">Creates the cPanel account, installs WordPress through WP Toolkit (database included), then scans and secures it.</p>
+{% endmacro %}
+
+{% macro server() %}
+  <div class="subcard">
+    <span class="subcard-title" id="sb-server-title">Server</span>
+    <select id="sb-server" class="select"></select>
+    <span class="muted" data-sb-only="sub">The domain is looked up on this server only; if no account owns it there, nothing is changed.</span>
+  </div>
+{% endmacro %}
+
+{% macro account() %}
+  <div class="subcard">
+    <span class="subcard-title" data-sb-only="new">Domain &amp; cPanel Account</span>
+    <span class="subcard-title" data-sb-only="sub">Parent Domain &amp; Subdomains</span>
+    <div class="field" data-sb-only="new">
+      <label>Domains <span class="muted">(one per line — each gets its own cPanel account &amp; WordPress)</span></label>
+      <textarea id="sb-domains" class="mono" spellcheck="false" style="min-height: 90px;" placeholder="example.com&#10;example2.com"></textarea>
+    </div>
+    <div class="field" data-sb-only="sub"><label id="sb-domain-label">Domain (whose subdomains to create)</label><input id="sb-domain" class="input" placeholder="example.com" spellcheck="false"></div>
+    <div class="field"><label>Email</label><input id="sb-email" class="input" placeholder="you@example.com" spellcheck="false"></div>
+    <div class="field" data-sb-only="new">
+      <div class="row-gap" style="justify-content: space-between; align-items: center;">
+        <label>cPanel Password <span class="muted">(blank = a different random one per domain)</span></label>
+        <div class="row-gap"><button type="button" class="btn btn-xs" data-sb-gen="sb-cpass">Generate</button><button type="button" class="btn btn-xs" data-sb-show="sb-cpass">Show</button></div>
+      </div>
+      <input id="sb-cpass" class="input" type="password" autocomplete="new-password">
+    </div>
+    <div class="field" data-sb-only="new"><label>Package Plan</label><input id="sb-plan" class="input" value="default"></div>
+    <p class="pattern" data-sb-only="new">cPanel username: picked from the domain, checked on the server, changed slightly if taken.</p>
+    <div class="field" data-sb-only="sub">
+      <label>Subdomains <span class="muted">(one per line — "sample01" or "sample01.example.com")</span></label>
+      <textarea id="sb-subs" class="mono" spellcheck="false" style="min-height: 90px;" placeholder="sample01&#10;sample02"></textarea>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro sitelogin() %}
+  <div class="subcard" id="sb-site-card">
+    <span class="subcard-title">WordPress Site Login</span>
+    <div class="field"><label>Site username</label><input id="sb-site-user" class="input" placeholder="not 'admin'" spellcheck="false" autocomplete="off"></div>
+    <div class="field">
+      <div class="row-gap" style="justify-content: space-between; align-items: center;">
+        <label>Site password <span class="muted">(blank = a different random one per site)</span></label>
+        <div class="row-gap"><button type="button" class="btn btn-xs" data-sb-gen="sb-site-pass">Generate</button><button type="button" class="btn btn-xs" data-sb-show="sb-site-pass">Show</button></div>
+      </div>
+      <input id="sb-site-pass" class="input" type="password" autocomplete="new-password">
+    </div>
+    <div class="field"><label>Site URL protocol</label>
+      <select id="sb-protocol" class="select"><option value="https" selected>https://</option><option value="http">http://</option></select>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro cloudflare() %}
+  <div class="subcard">
+    <span class="subcard-title" id="sb-cf-title">Add the domain to Cloudflare as well?</span>
+    <div class="seg" id="sb-cf-seg">
+      <button class="seg-btn" data-sb-cf="yes" type="button" id="sb-cf-yes">Yes — add to Cloudflare</button>
+      <button class="seg-btn active" data-sb-cf="no" type="button" id="sb-cf-no">No — WHM only</button>
+    </div>
+    <div class="field" id="sb-cf-acc-row" hidden><label>Cloudflare account</label><select id="sb-cf-account" class="select"></select>
+      <span class="muted">Same process &amp; settings as Cloudflare Domain Setup (its DNS template, Always HTTPS, HSTS, TLS 1.3).</span></div>
+    <span class="muted" id="sb-cf-sub-note" hidden>Every Cloudflare account is searched for the domain; the A record gets this server's IP, proxied.</span>
+  </div>
+{% endmacro %}
+
+{% macro security() %}
+  <div class="subcard" id="sb-sec-card">
+    <span class="subcard-title" id="sb-sec-title">Apply WP Toolkit security?</span>
+    <div class="seg" id="sb-sec-seg">
+      <button class="seg-btn active" data-sb-sec="yes" type="button" id="sb-sec-yes">Yes — secure it</button>
+      <button class="seg-btn" data-sb-sec="no" type="button">No — leave as is</button>
+    </div>
+    <span class="muted" id="sb-sec-note">Applies every WP Toolkit security measure and checks they all show green.</span>
+  </div>
+{% endmacro %}
+
+{% macro out_sites(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Sites</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="site_builder">View Summary</button><button class="btn btn-sm" data-export="site_builder">Export Credentials CSV</button></div></div>
+    <div id="sb-ready"></div>
+    <div class="table-wrap">
+      <table id="sb-table"><thead><tr><th>#</th><th>Site</th><th>Server</th><th>cPanel User</th><th>Step</th><th>Cloudflare</th><th>Security</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Site Builder Console</span><button class="btn btn-sm" data-clearcon="sb">Clear</button></div>
+    <div class="console mono" id="sb-console"></div>
+  </div>
+{% endmacro %}

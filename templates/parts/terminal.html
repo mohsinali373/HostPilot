@@ -1,0 +1,52 @@
+{#- Server Terminal (tool id "terminal"). Built only from the shared pieces (view-head, card, btn, select) so both
+    designs style it; the terminal itself is xterm.js (static/vendor/xterm). Every id / data- hook starts with term- . -#}
+{% macro view(first=False) %}
+<section class="view{{ ' active' if first }}" id="view-terminal">
+  <header class="view-head">
+    <div><h1>Server Terminal</h1><p>Root shell on your active servers over their SSH key. Every command and its output is saved in the Activity Logs. Only you see your terminals.</p></div>
+  </header>
+
+  <div class="card term-card">
+    <div class="term-bar">
+      <div class="term-pick">
+        <label class="strip-lbl" for="term-server">Server</label>
+        <select class="input select" id="term-server" aria-label="Server"><option value="">Loading servers…</option></select>
+        <button class="btn btn-blue" id="term-open" type="button">Open terminal</button>
+      </div>
+      <div class="term-actions">
+        <button class="btn btn-sm" id="term-font-down" type="button" title="Smaller text" aria-label="Smaller text">A−</button>
+        <button class="btn btn-sm" id="term-font-up" type="button" title="Bigger text" aria-label="Bigger text">A+</button>
+        <button class="btn btn-sm" id="term-full" type="button" title="Use the whole window">Full screen</button>
+        <button class="btn btn-sm" id="term-keys" type="button" title="See and change the keyboard shortcuts">Shortcuts</button>
+        <button class="btn btn-sm" id="term-relock" type="button" title="Lock the terminal now (your terminals keep running)">Lock</button>
+        <button class="btn btn-sm btn-abort" id="term-close" type="button" disabled>Disconnect</button>
+      </div>
+    </div>
+    <p class="term-why muted" id="term-why" hidden></p>
+    <div class="term-tabs" id="term-tabs" role="tablist" aria-label="Open terminals"></div>
+    <div class="term-stage" id="term-stage">
+      <div class="term-empty" id="term-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+        <b>No terminal open</b>
+        <span>Choose a server and press Open terminal. Open as many as you need, also several on the same server.</span>
+      </div>
+    </div>
+    <div class="term-lock" id="term-lock" hidden>
+      <form class="term-lock-box" id="term-lock-form" autocomplete="off">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <b id="term-lock-title">Terminal locked</b>
+        <span id="term-lock-text">Checking…</span>
+        <input class="input" id="term-lock-pass" type="password" autocomplete="current-password" placeholder="Terminal password" aria-label="Terminal password" hidden>
+        <input class="input" id="term-lock-pass2" type="password" autocomplete="new-password" placeholder="Repeat the password" aria-label="Repeat the password" hidden>
+        <button class="btn btn-blue" id="term-lock-go" type="submit" hidden>Unlock</button>
+        <p class="term-lock-err" id="term-lock-err" role="alert" hidden></p>
+        <button class="term-hint-more" id="term-lock-forgot" type="button" hidden>Forgot your terminal password?</button>
+      </form>
+    </div>
+    <div class="term-foot">
+      <span id="term-status" class="term-status">Not connected.</span>
+      <div class="term-hints" id="term-hints" aria-label="Keyboard shortcuts"></div>
+    </div>
+  </div>
+</section>
+{% endmacro %}

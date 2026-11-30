@@ -1,0 +1,48 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{% macro view(first=False) %}
+    <section class="view{{ ' active' if first }}" id="view-dns_manager">
+      <header class="view-head"><div><h1>Cloudflare DNS &amp; Zone Manager</h1><p>Search any domain across all accounts, manage DNS records and Origin CA certificates.</p></div></header>
+      <div class="card search-card">
+        <input id="dm-domain" class="input grow" placeholder="Enter a domain to inspect, e.g. example.com" />
+        <button class="btn btn-blue" data-act="dm-inspect">Search &amp; Inspect</button>
+        <span class="muted" id="dm-status"></span>
+      </div>
+      <div class="dm-info card" id="dm-info" hidden>
+        <div class="dm-title-row">
+          <h2 id="dm-title">—</h2><span class="badge" id="dm-badge">—</span>
+          <div class="dm-actions">
+            <button class="btn btn-sm" data-act="dm-refresh">Refresh</button>
+            <button class="btn btn-sm danger-text" data-act="dm-delete-zone">Delete Zone</button>
+          </div>
+        </div>
+        <div class="dm-meta">
+          <div><span class="meta-k">Account</span><span id="dm-account">—</span></div>
+          <div><span class="meta-k">Zone ID</span><span id="dm-zone" class="mono">—</span></div>
+          <div><span class="meta-k">Nameservers</span><span id="dm-ns">—</span></div>
+          <div><span class="meta-k">Other Accounts</span><span id="dm-other">—</span></div>
+        </div>
+      </div>
+      <div class="dm-grid">
+        <div class="card table-card">
+          <div class="table-head"><h3>DNS Records</h3>
+            <div class="row-gap">
+              <button class="btn btn-sm" data-act="dm-add-rec" disabled>Add</button>
+              <button class="btn btn-sm" data-act="dm-edit-rec" disabled>Edit</button>
+              <button class="btn btn-sm danger-text" data-act="dm-del-rec" disabled>Delete</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="dm-dns-table"><thead><tr><th>Type</th><th>Name</th><th>Content</th><th>Proxy</th><th>TTL</th><th>Prio</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-head"><h3>Origin CA Certificates</h3>
+            <button class="btn btn-sm danger-text" data-act="dm-revoke-cert" disabled>Revoke</button>
+          </div>
+          <div class="table-wrap">
+            <table id="dm-cert-table"><thead><tr><th>Hostnames</th><th>Expires</th><th>Status</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+{% endmacro %}

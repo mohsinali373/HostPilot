@@ -1,0 +1,68 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>Cloudflare IP Replacer</h1><p>Bulk replace server IP addresses on A records across many Cloudflare domains.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Migration Queue</span><span class="stat-v accent" id="mig-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="mig-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Records Updated</span><span class="stat-v ok" id="mig-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Sites Failed</span><span class="stat-v danger" id="mig-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="mig-status">Ready.</span><span class="pct" id="mig-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="mig-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="mig-start">Start IP Replacement</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="migrator" disabled>Abort</button>
+{% endmacro %}
+
+{% macro target() %}
+  <div class="subcard">
+    <span class="subcard-title">Target Destination Server IP</span>
+    <input id="mig-ip" class="input" placeholder="e.g. 198.51.100.20">
+    <span class="subcard-title mt">Old Server IP (optional)</span>
+    <input id="mig-old-ip" class="input" placeholder="Empty = every A record. IP = only records on this IP">
+    <span class="subcard-title mt">WHM Import Filter</span>
+    <select id="mig-whm-filter" class="select">
+      <option value="ALL">All accounts</option>
+      <option value="ACTIVE">Active (unsuspended) only</option>
+      <option value="SUSPENDED">Suspended only</option>
+    </select>
+    <button class="btn btn-purple btn-block mt" data-act="mig-fetch-whm">Import Domains from WHM Server</button>
+    <span class="muted" id="mig-whm-info"></span>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Domains to Migrate</h3><span class="muted" id="mig-qcount">0 domains</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="mig-domains">Import</button>
+    <button class="btn btn-sm" data-paste="mig-domains">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="mig-domains">Clear</button>
+  </div>
+  <textarea id="mig-domains" class="mono" spellcheck="false" placeholder="domain per line"></textarea>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>IP Replacement Results</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="migrator">View Summary</button><button class="btn btn-sm" data-export="migrator">Export CSV</button></div></div>
+    <div class="table-wrap">
+      <table id="mig-table"><thead><tr><th>#</th><th>Domain</th><th>Record</th><th>Old IP</th><th>New IP</th><th>CF Account</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="mig">Clear</button></div>
+    <div class="console mono" id="mig-console"></div>
+  </div>
+{% endmacro %}

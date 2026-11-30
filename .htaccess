@@ -1,0 +1,6 @@
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known
+RewriteRule ^(.*)$ http://127.0.0.1:5005/$1 [P,L]
+<FilesMatch "\.(json|db|sql|sqlite|sqlite-journal|txt|py|pyc|sh|bat|pem|key|log|md|tmpl|conf|pid)$">
+  Require all denied
+</FilesMatch>

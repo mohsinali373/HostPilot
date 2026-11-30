@@ -1,0 +1,161 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>WP Rebuild &amp; Clean</h1><p>Clean a WordPress site <b>on the server it already lives on</b>: full backup, clean copy, new database, fresh WordPress, then verify. If anything fails after the point of no return, the old site is restored from the backup.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Sites</span><span class="stat-v accent" id="wpr-total">0</span></div>
+  <div class="stat"><span class="stat-k">Rebuilt</span><span class="stat-v ok" id="wpr-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Running</span><span class="stat-v warn" id="wpr-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Restored / failed</span><span class="stat-v danger" id="wpr-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="wpr-status">Ready. Pick the server and fetch its WordPress sites.</span><span class="pct" id="wpr-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="wpr-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-wpr="start" type="button">Start Rebuild &amp; Clean</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="wp_rebuild" disabled>Abort</button>
+{% endmacro %}
+
+{% macro server() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(1) }}Server and sites</span>
+    <select id="wpr-server" class="select"></select>
+    <button class="btn btn-purple btn-block mt-sm" data-wpr="fetch" type="button">Fetch WordPress Sites</button>
+    <span class="muted" id="wpr-whm-info">No sites fetched yet.</span>
+
+    <div class="seg mt-sm" id="wpr-filter-seg">
+      <button class="seg-btn active" data-wpr-filter="ALL" type="button">All (<span id="wpr-cnt-all">0</span>)</button>
+      <button class="seg-btn" data-wpr-filter="ACTIVE" type="button">Active (<span id="wpr-cnt-active">0</span>)</button>
+      <button class="seg-btn" data-wpr-filter="SUSPENDED" type="button">Suspended (<span id="wpr-cnt-susp">0</span>)</button>
+    </div>
+    <input id="wpr-filter" class="input sm-input mt-sm" placeholder="Filter domain or cPanel user…" />
+
+    <div class="queue-head compact mt-sm">
+      <div class="row-gap">
+        <button class="btn btn-xs" data-wpr="sel-all" type="button">Select All</button>
+        <button class="btn btn-xs" data-wpr="sel-none" type="button">Clear</button>
+        <button class="btn btn-xs" data-wpr="manual" type="button" title="Type or paste domains">Manual / Paste</button>
+      </div>
+      <span class="muted font-bold" id="wpr-sel-count">0 selected</span>
+    </div>
+
+    <div class="table-wrap short mt-xs" style="max-height: 220px; overflow-y: auto;">
+      <table id="wpr-sites-table">
+        <thead><tr><th class="chk"><input type="checkbox" id="wpr-picker-all"></th><th>Site Domain</th><th>cPanel User</th><th>Status</th></tr></thead>
+        <tbody><tr><td colspan="4" class="muted" style="text-align:center; padding:12px;">Pick the server and click Fetch.</td></tr></tbody>
+      </table>
+    </div>
+
+    <div id="wpr-manual-wrap" hidden class="mt-sm">
+      <textarea id="wpr-domains" class="mono" spellcheck="false" placeholder="example.com" style="height: 100px;"></textarea>
+      <button class="btn btn-sm mt-xs" data-wpr="manual-use" type="button">Use these domains</button>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro package() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(2) }}WordPress core package (.zip)</span>
+    <div class="dropzone" id="wpr-drop" style="cursor: pointer;" title="Click to browse or drop file here">
+      <input type="file" id="wpr-file" accept=".zip" hidden />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span class="dz-title">Drop WordPress .zip here</span>
+      <span class="dz-sub">must contain a fresh wp-config.php · deleted after a fully successful run</span>
+      <button type="button" class="btn btn-xs btn-blue mt-xs" id="wpr-browse-btn">Browse Local File</button>
+      <div class="dz-bar" id="wpr-dz-bar" hidden><div class="dz-bar-fill" id="wpr-dz-fill"></div></div>
+    </div>
+    <div class="wp-inline mt-sm" id="wpr-pkg-row" hidden>
+      <select id="wpr-wp-zip" class="select sm"></select>
+      <button class="btn btn-sm danger-text" data-wpr="zip-delete" type="button">Remove</button>
+    </div>
+    <span class="muted" id="wpr-wp-hint">Drop your WordPress zip (with a fresh wp-config.php).</span>
+  </div>
+{% endmacro %}
+
+{% macro safety() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(3) }}Safety and cleanup</span>
+    <div class="field"><label>Sites at once</label>
+      <select id="wpr-parallel" class="select"><option value="1">1</option><option value="2">2</option><option value="3" selected>3 (recommended)</option><option value="5">5</option><option value="10">10</option><option value="9999">Max - all at once (heavy)</option></select>
+    </div>
+    <div class="run-options">
+      <label class="check"><input type="checkbox" id="wpr-maint" checked><span><b>Maintenance page while rebuilding</b><em>Visitors get a "back shortly" page from before the SQL export until the site is verified. If the rebuild fails the site is restored from the backup taken at the start; anything written while it ran is not kept.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-rollback" checked><span><b>Restore automatically if the rebuild fails</b><em>After the point of no return (old files moved aside, old database dropped) a failure puts the old site back from the full backup.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-updates" checked><span><b>Free updates: WordPress, plugins, themes</b><em>One at a time. If WordPress stops loading after an update, that update is undone (checked with WP-CLI, not by visiting the page). Premium plugins without a free update source are skipped.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-security" checked><span><b>Apply the WP Toolkit security measures</b><em>All measures, step by step, in WP Toolkit's own format.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-threats" checked><span><b>Remove what the virus scans find</b><em>High-risk files go to quarantine and infected database rows are dropped. Leave it off and everything is only reported.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-prune-images" checked><span><b>Move unused images out of uploads</b><em>Images that the database never mentions are moved out of wp-content/uploads while the site is rebuilt. Untick it to leave every image where it is; the rest of the cleaning still runs.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-deactivate" checked><span><b>Deactivate all plugins at the end (WP-CLI)</b><em>The site opens with every plugin off, as in the migration tool.</em></span></label>
+      <label class="check"><input type="checkbox" id="wpr-auto-cleanup"><span><b>Auto cleanup when finished</b><em>Deletes the moved-aside old files, SQL working copies and scan scratch. The full backup always stays. Off: nothing is deleted and the report lists every leftover.</em></span></label>
+    </div>
+
+    <details class="mt-sm" style="font-size: 13px;">
+      <summary style="cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 500; padding: 4px 0;">Advanced cleanup rules (defaults are fine)</summary>
+      <div class="mt-xs" style="padding-top: 6px; border-top: 1px dashed var(--border);">
+        <div class="field">
+          <label>Uploads folders to keep</label>
+          <div class="muted" style="font-size: 11px; margin-bottom: 4px;">Example: elementor, woocommerce_uploads, wpforms</div>
+          <input id="wpr-keep-dirs" class="input sm-input" value="elementor" placeholder="elementor, woocommerce_uploads, wpforms" />
+        </div>
+        <label class="check mt-xs"><input type="checkbox" id="wpr-foreign-tables" checked><span>Drop tables that belong to another site (different prefix)</span></label>
+        <label class="check mt-xs"><input type="checkbox" id="wpr-unknown-tables"><span>Drop tables the tool could not identify <em class="muted" style="display:block;font-size:11px;font-style:normal">Can hold leads or form data. You see the exact tables and row counts before the run starts.</em></span></label>
+      </div>
+    </details>
+  </div>
+{% endmacro %}
+
+{% macro out_board(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Live board</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="wp_rebuild">View Summary</button><button class="btn btn-sm" data-export="wp_rebuild">Export CSV</button><button class="btn btn-sm" data-clear-results="wp_rebuild">Clear</button></div></div>
+    <div class="wpr-legend">
+      <span><i class="wpr-dot d"></i>done</span><span><i class="wpr-dot c"></i>running</span><span><i class="wpr-dot f"></i>failed</span><span><i class="wpr-dot r"></i>restored from backup</span>
+      <span class="wpr-pnr"><i class="wpr-line"></i>Reset is the point of no return</span>
+    </div>
+    <div id="wpr-board" class="wpr-board"><div class="wpr-empty">No run yet. Pick sites, then press Start.</div></div>
+  </div>
+{% endmacro %}
+
+{% macro out_reports(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Reports &amp; scratch purge</h3>
+      <div class="row-gap">
+        <button class="btn btn-sm" data-wpr="jobs-refresh" type="button">Refresh</button>
+        <button class="btn btn-sm btn-purple" data-wpr="jobs-purge" type="button" title="Delete the scratch of every ticked site. Full backups are never touched here.">Purge Scratch</button>
+        <button class="btn btn-sm danger-text" data-wpr="jobs-delete" type="button" title="Purges the scratch first; the reports stay if that fails.">Delete Reports</button>
+      </div>
+    </div>
+    <p class="muted logs-hint" id="wpr-job-hint" hidden></p>
+    <div class="table-wrap">
+      <table id="wpr-jobs-table"><thead><tr><th class="chk"><input type="checkbox" id="wpr-jobs-all"></th><th>Site</th><th>Steps</th><th>Scratch left</th><th>Full backup</th><th>Run</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_backups(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Protected backups</h3>
+      <div class="row-gap">
+        <button class="btn btn-sm danger-text" data-wpr="backups-delete" type="button" title="Deletes the ticked backups from the server. Only here, only by hand.">Delete Selected Backups</button>
+      </div>
+    </div>
+    <p class="muted logs-hint">Full backups are never part of Purge or Delete Reports, and they stay listed here even after their report is gone. Tick the ones you want to delete.</p>
+    <div class="table-wrap">
+      <table id="wpr-backups-table"><thead><tr><th class="chk"><input type="checkbox" id="wpr-backups-all"></th><th>Site</th><th>Files</th><th>Size</th><th>Taken</th><th>Server</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Execution Console</span><div class="row-gap"><select id="wpr-con-filter" class="select sm" title="Show one site's lines only" onchange="filterConsole('wpr-console', this.value)"><option value="">All sites</option></select><button class="btn btn-sm" data-clearcon="wpr">Clear</button></div></div>
+    <div class="console mono" id="wpr-console"></div>
+  </div>
+{% endmacro %}

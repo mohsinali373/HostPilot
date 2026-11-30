@@ -1,0 +1,99 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>WHM Transfer Tool</h1><p>Migrate websites and cPanel accounts from one WHM server to another using Live or Custom transfer.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Transfer Queue</span><span class="stat-v accent" id="xfer-total">0</span></div>
+  <div class="stat"><span class="stat-k">In Queue</span><span class="stat-v warn" id="xfer-queued">0</span></div>
+  <div class="stat"><span class="stat-k">Transferred</span><span class="stat-v ok" id="xfer-succ">0</span></div>
+  <div class="stat"><span class="stat-k">Failed</span><span class="stat-v danger" id="xfer-fail">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="xfer-status">Ready. Select Source and Destination servers.</span><span class="pct" id="xfer-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="xfer-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-start btn-block" data-act="xfer-start">Start Server Transfer</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-abort btn-block" data-stop="transfer" disabled>Abort Transfer</button>
+{% endmacro %}
+
+{% macro servers() %}
+  <div class="subcard">
+    <span class="subcard-title">Source WHM Server</span>
+    <select id="xfer-src-server" class="select"></select>
+    <div class="xfer-flow-arrow">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M18 13l-6 6-6-6"/></svg>
+    </div>
+    <span class="subcard-title">Destination WHM Server</span>
+    <select id="xfer-dest-server" class="select"></select>
+    <button class="btn btn-purple btn-block mt" data-act="xfer-fetch-src">Fetch Accounts from Source Server</button>
+    <span class="muted" id="xfer-src-info">No accounts fetched yet.</span>
+
+    <div class="seg mt-sm" id="xfer-filter-seg">
+      <button class="seg-btn active" data-xfer-filter="ALL" type="button">All (<span id="xfer-cnt-all">0</span>)</button>
+      <button class="seg-btn" data-xfer-filter="ACTIVE" type="button">Active (<span id="xfer-cnt-active">0</span>)</button>
+      <button class="seg-btn" data-xfer-filter="SUSPENDED" type="button">Suspended (<span id="xfer-cnt-susp">0</span>)</button>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro mode() %}
+  <div class="subcard">
+    <span class="subcard-title">Transfer Mode</span>
+    <div class="seg" id="xfer-mode-seg">
+      <button class="seg-btn active" data-xfer-mode="custom">Custom Transfer (Fastest)</button>
+      <button class="seg-btn" data-xfer-mode="live">Live Transfer</button>
+    </div>
+    <p class="muted mt-sm" id="xfer-mode-desc">Custom Transfer (Fastest &amp; Direct): Direct high-speed WHM migration, source account untouched without proxy.</p>
+    <span class="subcard-title mt">SSH Authentication</span>
+    <select id="xfer-auth-type" class="select sm">
+      <option value="key">Stored SSH Key (Automated &amp; Zero-Storage)</option>
+      <option value="password">Source Server Root Password</option>
+    </select>
+    <div id="xfer-auth-pw-wrap" hidden class="mt-sm">
+      <input type="password" id="xfer-root-pw" class="input sm-input" placeholder="Source Server Root Password" />
+    </div>
+    <div class="field mt-sm">
+      <label>SSH Port</label>
+      <input id="xfer-ssh-port" class="input sm-input" value="22" />
+    </div>
+    <label class="check mt-sm"><input type="checkbox" id="xfer-overwrite"><span>Overwrite existing accounts on Destination</span></label>
+    <label class="check mt-sm"><input type="checkbox" id="xfer-cfsync"><span>Auto-update Cloudflare DNS IP to Destination</span></label>
+    <button class="btn btn-ghost btn-block mt-sm" id="xfer-conn-btn" data-act="xfer-toggle-conn">Test Server Connection</button>
+    <span class="muted" id="xfer-test-info"></span>
+  </div>
+{% endmacro %}
+
+{% macro queue() %}
+  <div class="queue-head"><h3>Accounts to Transfer</h3><span class="muted" id="xfer-qcount">0 accounts</span></div>
+  <div class="mini-actions">
+    <button class="btn btn-sm" data-import="xfer-accounts">Import</button>
+    <button class="btn btn-sm" data-paste="xfer-accounts">Paste</button>
+    <button class="btn btn-sm danger-text" data-clear="xfer-accounts">Clear</button>
+  </div>
+  <div class="xfer-search"><input id="xfer-filter" class="input sm-input" placeholder="Search domain or cPanel user…" /></div>
+  <textarea id="xfer-accounts" class="mono" spellcheck="false" placeholder="domain or cpanel_user per line"></textarea>
+{% endmacro %}
+
+{% macro out_results(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3>Transfer Results</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="transfer">View Summary</button><button class="btn btn-sm" data-export="transfer">Export CSV</button><button class="btn btn-sm" data-clear-results="transfer">Clear Results</button></div></div>
+    <div class="table-wrap">
+      <table id="xfer-table"><thead><tr><th>#</th><th>Domain</th><th>User</th><th>Source IP</th><th>Dest IP</th><th>Mode</th><th>Status</th><th>Details</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Execution Console</span><button class="btn btn-sm" data-clearcon="xfer">Clear</button></div>
+    <div class="console mono" id="xfer-console"></div>
+  </div>
+{% endmacro %}

@@ -1,0 +1,69 @@
+{% from 'parts/_common.html' import num, stp with context %}
+
+{% macro head() %}
+  <div><h1>Account Suspend / Unsuspend</h1><p>Scan every cPanel account on the active WHM server, filter by state, then suspend or unsuspend the exact accounts you choose — single or bulk.</p></div>
+{% endmacro %}
+
+{% macro scan(cls='card wp-strip wp-wrap') %}
+  <div class="{{ cls }}">
+    <div class="wp-inline"><span class="strip-lbl">{{ stp(1) }}Scan</span>
+      <label class="radio-inline"><input type="radio" name="sus-target" value="ALL" checked><span>All accounts</span></label>
+      <label class="radio-inline"><input type="radio" name="sus-target" value="LIST"><span>Paste list</span></label>
+    </div>
+    <textarea id="sus-sites" class="paste-box" spellcheck="false" placeholder="Paste domains or cPanel users, one per line" hidden></textarea>
+    <div class="wp-inline"><span class="strip-lbl">Server</span><select id="sus-server" class="select sm" aria-label="Server to scan"><option value="">All servers</option></select></div>
+    <button class="btn btn-blue" data-act="sus-scan">Scan Accounts</button>
+  </div>
+{% endmacro %}
+
+{% macro sel_a() %}
+  <div class="wp-inline"><span class="strip-lbl">Filter</span>
+    <select id="sus-filter" class="select sm"><option value="">All</option><option value="ACTIVE">Active</option><option value="SUSPENDED">Suspended</option></select>
+    <select id="sus-f-server" class="select sm" aria-label="Filter by server"><option value="">All servers</option></select>
+  </div>
+  <div class="wp-inline"><input id="sus-search" class="input sm-input" placeholder="Search site / user…"></div>
+{% endmacro %}
+
+{% macro reason() %}
+  <div class="wp-inline"><input id="sus-reason" class="input sm-input" placeholder="Suspend reason (optional)"></div>
+{% endmacro %}
+
+{% macro sel_b() %}
+  <div class="wp-inline push">
+    <button class="btn btn-sm" data-act="sus-select-all">All</button>
+    <button class="btn btn-sm" data-act="sus-select-none">Clear</button>
+    <span class="muted" id="sus-sel-count">0 selected</span>
+  </div>
+{% endmacro %}
+
+{% macro act() %}
+  <div class="wp-inline">
+    <button class="btn btn-sm danger-text" data-act="sus-bulk-suspend">Suspend Selected</button>
+    <button class="btn btn-sm btn-ok" data-act="sus-bulk-unsuspend">Unsuspend Selected</button>
+    <button class="btn btn-sm danger-text" data-act="sus-bulk-terminate" title="Delete the selected accounts for good">Terminate Selected</button>
+  </div>
+{% endmacro %}
+
+{# the controls strip wrapper (id=sus-controls, hidden until a scan) is written by each skin around these pieces #}
+
+{% macro out_table(tab='', toolbar='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card">
+    <div class="table-head"><h3 id="sus-results-title">Accounts</h3><div class="row-gap"><button class="btn btn-sm btn-blue" data-summary="suspend">View Summary</button><button class="btn btn-sm" data-export="suspend">Export CSV</button></div></div>
+    {{ toolbar|safe }}
+    <div class="progress-head slim"><span id="sus-status">Click "Scan Accounts" to list every cPanel account on the active server.</span><span class="pct" id="sus-pct"></span></div>
+    <div class="bar slim"><div class="bar-fill" id="sus-bar"></div></div>
+    <div class="table-wrap tall">
+      <table id="sus-table"><thead><tr>
+        <th class="chk"><input type="checkbox" id="sus-check-all"></th>
+        <th>Site</th><th>Server</th><th>cPanel User</th><th>State</th><th>Status</th><th>Terminate</th>
+      </tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><button class="btn btn-sm" data-clearcon="sus">Clear</button></div>
+    <div class="console mono" id="sus-console"></div>
+  </div>
+{% endmacro %}

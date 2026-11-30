@@ -1,0 +1,40 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{% macro view(first=False) %}
+    <section class="view{{ ' active' if first }}" id="view-users">
+      <header class="view-head">
+        <div><h1>Users &amp; Access</h1><p>Create login accounts, control tool access, enable/disable logins. Users without Cloudflare Accounts / WHM Server Settings access only see masked tokens.</p></div>
+        <div class="row-gap">
+          <button class="btn" data-act="pw-history">Password History</button>
+          <button class="btn btn-blue" data-act="user-add">Add User</button>
+        </div>
+      </header>
+      <div class="card table-card">
+        <div class="table-head"><h3>Users</h3></div>
+        <div class="table-wrap">
+          <table id="users-table"><thead><tr><th>Username</th><th>Role</th><th>Enabled</th><th>Allowed Tools</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+
+      <div class="card table-card" style="margin-top:16px">
+        <div class="table-head"><h3>Activity Logs</h3>
+          <div class="row-gap">
+            <button class="btn btn-sm" data-act="logs-refresh" title="Reload the latest log entries with the current filter">Refresh</button>
+            <button class="btn btn-sm" data-act="logs-clearfilter" title="Clear the filters below and reload">Reset Filters</button>
+            <button class="btn btn-sm danger-text" data-act="logs-clear" title="Permanently delete every log entry (admin only)">Clear Logs</button>
+          </div>
+        </div>
+        <p class="muted logs-hint"><b>Refresh</b> reloads the list · <b>Reset Filters</b> clears the filters below · <b>Clear Logs</b> permanently deletes all entries.</p>
+        <div class="logs-filter">
+          <div class="wp-inline"><label class="strip-lbl">Tool</label><select id="log-tool" class="select sm"><option value="">All</option></select></div>
+          <div class="wp-inline"><label class="strip-lbl">User</label><select id="log-user" class="select sm"><option value="">All</option></select></div>
+          <div class="wp-inline"><label class="strip-lbl">Day</label><input id="log-date" type="date" class="input sm-input" title="Show one full day's logs"></div>
+          <div class="wp-inline"><label class="strip-lbl">From</label><input id="log-from" type="datetime-local" class="input sm-input"></div>
+          <div class="wp-inline"><label class="strip-lbl">To</label><input id="log-to" type="datetime-local" class="input sm-input"></div>
+          <button class="btn btn-sm btn-blue" data-act="logs-apply">Apply Filter</button>
+        </div>
+        <div class="table-wrap tall">
+          <table id="logs-table"><thead><tr><th>Time</th><th>User</th><th>Role</th><th>Tool</th><th>Action</th><th>Details</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+{% endmacro %}

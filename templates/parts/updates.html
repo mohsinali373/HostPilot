@@ -1,0 +1,191 @@
+{% from 'parts/_common.html' import num, stp with context %}
+{#- Update Center. Built from the same pieces as the other tools (stat chips, run bar, step cards, output tabs), so it looks
+    and behaves like them in both designs. Every id / data- hook starts with uc- . -#}
+
+{% macro head() %}
+  <div><h1>Update Center</h1><p>Update WordPress and your servers now, or on a schedule. Schedules live <b>on the server</b>, so you can close this page.</p></div>
+{% endmacro %}
+
+{% macro stats() %}
+  <div class="stat"><span class="stat-k">Schedules</span><span class="stat-v accent" id="uc-st-total">0</span></div>
+  <div class="stat"><span class="stat-k">Waiting</span><span class="stat-v warn" id="uc-st-pend">0</span></div>
+  <div class="stat"><span class="stat-k">Running</span><span class="stat-v" id="uc-st-run">0</span></div>
+  <div class="stat"><span class="stat-k">Need a look</span><span class="stat-v danger" id="uc-st-issue">0</span></div>
+{% endmacro %}
+
+{% macro progress() %}
+  <div class="progress-head"><span id="uc-status">Ready. Pick what to update, the servers and the time.</span><span class="pct" id="uc-pct">0%</span></div>
+  <div class="bar"><div class="bar-fill" id="uc-bar"></div></div>
+{% endmacro %}
+
+{% macro start() %}
+  <button class="btn btn-block" id="uc-now" type="button">Update Now</button>
+  <button class="btn btn-start btn-block" id="uc-create" type="button">Create Schedule</button>
+{% endmacro %}
+
+{% macro abort() %}
+  <button class="btn btn-blue btn-block" id="uc-check" type="button" title="Only looks - nothing is updated">Check What Is Available</button>
+{% endmacro %}
+
+{% macro what() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(1) }}What to update</span>
+    <div class="run-options">
+      <label class="check"><input type="checkbox" id="uc-o-all"><span><b>Select all</b><em>Everything, with the reboot after it. Not "Other software".</em></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-plugins" class="uc-opt"><span><b>WordPress plugins</b><em>Free ones, plus your pro zips.</em></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-themes" class="uc-opt"><span><b>WordPress themes</b></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-core" class="uc-opt"><span><b>WordPress core</b></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-wc" class="uc-opt"><span><b>WooCommerce database</b><em>Only on sites that need it.</em></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-server"><span><b>Server related updates</b><em>Pick the parts below.</em></span></label>
+      <div class="uc-sub" id="uc-server-opts" hidden>
+        <label class="check" title="Operating system packages (dnf)"><input type="checkbox" id="uc-s-os" class="uc-opt"><span><b>Server (OS)</b></span></label>
+        <label class="check" title="cPanel and WHM itself"><input type="checkbox" id="uc-s-cpanel" class="uc-opt"><span><b>cPanel &amp; WHM</b></span></label>
+        <label class="check" title="PHP and Apache from EasyApache"><input type="checkbox" id="uc-s-ea" class="uc-opt"><span><b>EasyApache</b></span></label>
+        <label class="check" title="Imunify, WP Toolkit, cPanel plugins, other vendor repositories, and LiteSpeed (web server and its WHM plugin, only upgraded to a newer version)"><input type="checkbox" id="uc-s-plugins" class="uc-opt"><span><b>Server plugins</b></span></label>
+        <label class="check" title="MariaDB, Docker, Netdata, Tailscale and similar. These can restart services."><input type="checkbox" id="uc-s-other"><span><b>Other software</b></span></label>
+        <span class="muted uc-sub-note">Server plugins include LiteSpeed. Other software can restart services, so Select all skips it.</span>
+      </div>
+      <label class="check"><input type="checkbox" id="uc-o-reboot"><span><b>Reboot the server after the updates</b><em>About a minute after the run, only if something was updated. Sites are down for a moment.</em></span></label>
+      <label class="check"><input type="checkbox" id="uc-o-rebootonly"><span><b>Only reboot the server (no updates)</b><em>Reboot and restart LiteSpeed, no updates.</em></span></label>
+    </div>
+    <span class="muted">No backups. If a site breaks, that plugin or theme is put back. Database and server updates cannot be undone.</span>
+  </div>
+{% endmacro %}
+
+{% macro zips() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(2) }}Pro plugin / theme zips <span class="muted">(optional)</span></span>
+    <span class="muted">Zips you downloaded. Used by the <b>next run only</b>.</span>
+    <div class="uc-zipgrid">
+    <div class="uc-zipcol">
+    <div class="dropzone" id="uc-drop-plugin" data-kind="plugin" style="cursor: pointer;">
+      <input type="file" id="uc-file-plugin" accept=".zip" multiple hidden />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span class="dz-title">Plugin zips</span>
+      <span class="dz-sub">drop here, or</span>
+      <button type="button" class="btn btn-xs btn-blue mt-xs" data-uc-pick="plugin">Choose from computer</button>
+    </div>
+    <div class="uc-files" id="uc-list-plugin"></div>
+    </div>
+    <div class="uc-zipcol">
+    <div class="dropzone" id="uc-drop-theme" data-kind="theme" style="cursor: pointer;">
+      <input type="file" id="uc-file-theme" accept=".zip" multiple hidden />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span class="dz-title">Theme zips</span>
+      <span class="dz-sub">drop here, or</span>
+      <button type="button" class="btn btn-xs btn-blue mt-xs" data-uc-pick="theme">Choose from computer</button>
+    </div>
+    <div class="uc-files" id="uc-list-theme"></div>
+    </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro options() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(3) }}Options</span>
+    <div class="field"><label>Sites at once, per server</label>
+      <select id="uc-parallel" class="select"><option value="1">1</option><option value="2">2</option><option value="3" selected>3 (recommended)</option><option value="5">5</option><option value="10">10</option><option value="30">Max - all at once (heavy)</option></select>
+    </div>
+    <label class="check"><input type="checkbox" id="uc-o-cleanup" checked><span><b>Auto cleanup</b><em>Delete the used zips from the server.</em></span></label>
+    <div class="field"><label>Email the result to <span class="muted">(optional)</span></label>
+      <div class="uc-email-row"><input id="uc-emails" class="input" placeholder="you@example.com, other@example.com">
+        <button type="button" class="btn btn-sm" id="uc-test-email" title="Sends a test email from the first ticked server">Send test</button></div>
+      <span class="muted" id="uc-email-info">The server sends the email when the run ends.</span>
+    </div>
+    <details class="uc-relay" id="uc-relay" hidden>
+      <summary>Email relay (SMTP) <span class="muted" id="uc-relay-state"></span></summary>
+      <p class="muted">When saved, the tool sends the result emails through this relay (for example Brevo, port 587) as soon as a run ends, instead of the server's own mail.</p>
+      <div class="field"><label for="uc-relay-host">SMTP server</label><input id="uc-relay-host" class="input" placeholder="smtp-relay.brevo.com" autocomplete="off"></div>
+      <div class="field"><label for="uc-relay-port">Port</label><input id="uc-relay-port" class="input" type="number" min="1" max="65535" value="587"></div>
+      <div class="field"><label for="uc-relay-user">Login</label><input id="uc-relay-user" class="input" autocomplete="off"></div>
+      <div class="field"><label for="uc-relay-pass">Password / SMTP key</label><input id="uc-relay-pass" class="input" type="password" autocomplete="new-password" placeholder="Leave empty to keep the saved one"></div>
+      <div class="field"><label for="uc-relay-from">Sender address <span class="muted">(verified in the relay)</span></label><input id="uc-relay-from" class="input" type="email" placeholder="reports@yourdomain.com"></div>
+      <div class="field"><label for="uc-relay-name">Sender name</label><input id="uc-relay-name" class="input" placeholder="Update Center"></div>
+      <div class="row-gap"><button type="button" class="btn btn-sm" id="uc-relay-save">Save relay</button><button type="button" class="btn btn-sm danger-text" id="uc-relay-clear">Remove</button></div>
+      <span class="muted" id="uc-relay-info"></span>
+    </details>
+  </div>
+{% endmacro %}
+
+{% macro servers() %}
+  <div class="subcard">
+    <span class="subcard-title">{{ num(4) }}Servers and time</span>
+    <span class="muted" id="uc-server-note">Tick the servers, then set the time for each.</span>
+    <div class="row-gap wrap">
+      <button type="button" class="btn btn-sm" id="uc-same" title="Copies the first ticked server's date, time and timezone to the other ticked servers">Same time for all</button>
+      <button type="button" class="btn btn-sm" id="uc-stagger" title="Keeps the first ticked server's time and starts each next server this many minutes later, so they do not all update at once">One after another, every</button>
+      <input id="uc-stagger-min" class="input sm-input" type="number" min="5" max="600" value="30" style="width:84px"><span class="muted">minutes</span>
+    </div>
+    <span class="muted uc-stagger-hint">With several servers: "Same time for all" starts them together; "One after another" starts server 2 that many minutes after server 1, server 3 after server 2, and so on.</span>
+    <div class="table-wrap">
+      <table id="uc-server-table"><thead><tr><th class="chk"></th><th>Server</th><th>When</th><th>Date / days</th><th>Time</th><th>Timezone</th></tr></thead><tbody></tbody></table>
+    </div>
+    <datalist id="uc-tzlist"></datalist>
+  </div>
+{% endmacro %}
+
+{% macro out_schedules(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card" id="uc-out">
+    <div class="table-head"><h3>Schedules &amp; results</h3><div class="row-gap"><span class="muted" id="uc-refresh-info"></span>
+      <button class="btn btn-sm" id="uc-sum-view" type="button">View Summary</button><button class="btn btn-sm" id="uc-sum-clear" type="button">Clear Summary</button>
+      <button class="btn btn-sm btn-blue" id="uc-refresh" type="button">Refresh</button></div></div>
+    <div class="table-wrap">
+      <table id="uc-sched-table"><thead><tr><th>Server</th><th>When</th><th>What</th><th>Pro zips</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_avail(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card table-card" id="uc-avail-out">
+    <div class="table-head uc-cr-head"><div><h3>Available updates</h3><span class="muted" id="uc-cr-info"></span></div>
+      <div class="row-gap"><select id="uc-cr-server" class="select"></select>
+        <button class="btn btn-sm" id="uc-cr-clear" type="button" title="Hide this check result in this browser until the next check">Clear list</button>
+        <button class="btn btn-sm btn-blue" id="uc-cr-refresh" type="button" title="Loads the newest results from the servers (no browser reload needed)">Refresh</button></div></div>
+    <div id="uc-cr-srvbox" class="uc-cr-srvbox" hidden></div>
+    <div class="uc-cr-bar">
+      <div class="uc-cr-group"><span class="uc-cr-label">Updates</span>
+      <div class="seg" id="uc-cr-upd">
+        <button class="seg-btn active" data-uc-cr-upd="ALL" type="button">All</button>
+        <button class="seg-btn" data-uc-cr-upd="WITH" type="button">With updates (<span id="uc-cr-n-with">0</span>)</button>
+        <button class="seg-btn" data-uc-cr-upd="WITHOUT" type="button">No updates (<span id="uc-cr-n-without">0</span>)</button>
+      </div></div>
+      <div class="uc-cr-group" id="uc-cr-type-g" hidden><span class="uc-cr-label">Show</span>
+      <div class="seg" id="uc-cr-type">
+        <button class="seg-btn" data-uc-cr-type="plugin" type="button" hidden>Plugin</button>
+        <button class="seg-btn" data-uc-cr-type="theme" type="button" hidden>Theme</button>
+        <button class="seg-btn" data-uc-cr-type="core" type="button" hidden>WordPress Core</button>
+      </div></div>
+      <input id="uc-cr-q" class="input sm-input" placeholder="Search site, user, plugin or theme...">
+    </div>
+    <div class="queue-head compact uc-cr-pickbar">
+      <div class="row-gap"><button class="btn btn-xs" data-uc-cr="shown" type="button">Select shown</button><button class="btn btn-xs" data-uc-cr="none" type="button">Clear selection</button><button class="btn btn-xs" data-uc-bulkpl="activate" type="button" title="Activate every plugin on the selected sites">Activate plugins</button><button class="btn btn-xs" data-uc-bulkpl="deactivate" type="button" title="Deactivate every plugin on the selected sites">Deactivate plugins</button>
+        <span class="muted uc-cr-note" id="uc-cr-note">Run "Check What Is Available" to list the sites here.</span></div>
+      <span class="muted font-bold" id="uc-cr-count">0 selected</span>
+    </div>
+    <div class="uc-cr-tools" id="uc-cr-tools" hidden>
+      <button class="btn btn-sm" data-uc-tool="install" type="button">Install</button>
+      <button class="btn btn-sm" data-uc-tool="upload" type="button" id="uc-tool-upload">Upload Plugin</button>
+      <button class="btn btn-sm" data-uc-tool="activate" type="button">Activate</button>
+      <button class="btn btn-sm" data-uc-tool="deactivate" type="button" id="uc-tool-deactivate">Deactivate</button>
+      <button class="btn btn-sm" data-uc-tool="uninstall" type="button">Uninstall</button>
+      <button class="btn btn-sm" data-uc-tool="update" type="button">Update</button>
+      <span class="muted font-bold" id="uc-tool-count">0 selected</span>
+      <input type="file" id="uc-tool-file" accept=".zip" multiple hidden>
+    </div>
+    <div class="table-wrap" id="uc-cr-items-wrap" style="max-height: 560px; overflow-y: auto;" hidden>
+      <table id="uc-cr-items"><thead><tr><th class="chk"><input type="checkbox" id="uc-items-all"></th><th id="uc-items-h-name">Name</th><th>Installed at</th><th id="uc-items-h-act" hidden></th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="table-wrap" id="uc-cr-sites-wrap" style="max-height: 560px; overflow-y: auto;">
+      <table id="uc-cr-table"><thead><tr><th class="chk"><input type="checkbox" id="uc-cr-all"></th><th>Site</th><th>Account</th>
+        <th data-uc-col="plugin">Plugins</th><th data-uc-col="theme">Themes</th><th data-uc-col="core">Core</th><th data-uc-col="wc_db">WooCommerce DB</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro out_console(tab='') %}
+  <div{% if tab %} data-tab="{{ tab }}"{% endif %} class="card console-card">
+    <div class="console-head"><span>Console</span><div><button type="button" class="btn btn-sm" id="uc-load-logs">Load saved logs</button> <button class="btn btn-sm" data-clearcon="uc">Clear</button></div></div>
+    <div class="console mono" id="uc-console"></div>
+  </div>
+{% endmacro %}

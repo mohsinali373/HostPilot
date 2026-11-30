@@ -1,0 +1,200 @@
+/* Update Center - only the few things the shared tool styles do not already give (zip chips, weekday chips, hints) */
+#view-updates .uc-files { display: flex; flex-direction: column; gap: 6px; }
+#view-updates .uc-files:empty { display: none; }
+#view-updates .uc-file { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; background: var(--surface, transparent); }
+#view-updates .uc-file .nm { overflow-wrap: anywhere; }
+#view-updates .uc-file.flagged { border-color: var(--danger); }
+.uc-days { display: flex; flex-wrap: wrap; gap: 4px; }
+.uc-days > label { border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; font-size: 12px; cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 3px; }
+#view-updates #uc-server-table td { vertical-align: top; }
+#view-updates #uc-server-table .input, #view-updates #uc-server-table .select { min-width: 130px; }
+#view-updates .uc-when { font-size: 11.5px; color: var(--text-2); margin-top: 4px; }
+#view-updates .uc-acts { display: flex; flex-wrap: wrap; gap: 4px; }
+#view-updates .run-options .check em, #view-updates .check em { display: block; font-style: normal; font-size: 12px; color: var(--text-2); font-weight: 400; }
+#uc-run-modal table { width: 100%; font-size: 12px; margin-bottom: 8px; }
+#uc-run-modal .uc-tot { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+#uc-run-modal .uc-tot span { border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 13px; }
+#view-updates .uc-sub { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 14px; margin: 0 0 2px 30px; padding: 2px 0 2px 12px; border-left: 2px solid var(--border); }
+#view-updates .uc-sub .check { align-items: center; }
+#view-updates .uc-sub .uc-sub-note { grid-column: 1 / -1; font-size: 11px; }
+#view-updates .uc-sub[hidden] { display: none; }
+
+/* Update Center - Available updates (what a check found) */
+#uc-avail-out .uc-cr-head { align-items: flex-start; gap: 12px; }
+#uc-avail-out .uc-cr-head h3 { margin: 0 0 2px; }
+#uc-avail-out .uc-cr-head .select { min-width: 260px; }
+#uc-avail-out .uc-cr-srvbox { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin: 4px 0 14px; font-size: 12.5px; }
+#uc-avail-out .uc-cr-srvbox > b { display: block; margin-bottom: 4px; }
+#uc-avail-out .uc-cr-srv { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 14px; align-items: baseline; padding: 6px 0; border-top: 1px dashed var(--border); }
+#uc-avail-out .uc-cr-srv > span:last-child { text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uc-avail-out .uc-cr-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin: 6px 0 12px; }
+#uc-avail-out .uc-cr-group { display: flex; flex-direction: column; gap: 6px; }
+#uc-avail-out .uc-cr-label { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3, var(--text-2)); }
+#uc-avail-out .uc-cr-bar .input { flex: 1 1 220px; max-width: 360px; margin-left: auto; }
+#uc-avail-out .uc-cr-pickbar { gap: 12px; margin: 14px 0 12px; align-items: flex-start; }
+#uc-avail-out .uc-cr-pickbar .row-gap { flex-wrap: wrap; align-items: center; gap: 10px; flex: 1; }
+#uc-avail-out .uc-cr-pickbar .uc-cr-note { flex: 1 0 100%; }
+#uc-avail-out #uc-cr-note { font-size: 12px; margin-left: 6px; }
+#uc-cr-table th, #uc-cr-table td { padding-top: 10px; padding-bottom: 10px; }
+#uc-cr-table td { vertical-align: top; font-size: 12.5px; }
+#uc-cr-table td > div { line-height: 1.6; }
+#uc-cr-table td .pill { white-space: nowrap; }
+#uc-cr-table tr.uc-cr-has td:nth-child(2) b { color: var(--text); }
+#uc-cr-table .uc-cr-nopkg { color: var(--text-3, var(--text-2)); font-size: 11.5px; }
+/* Pro zips: the two boxes side by side and lower, so this column is not much taller than "What to update" */
+#view-updates .uc-zipgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+#view-updates .uc-zipcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#view-updates .uc-zipgrid .dropzone { padding: 12px 10px; gap: 4px; }
+#view-updates .uc-zipgrid .dropzone svg { width: 22px; height: 22px; }
+
+/* the run summary popup has wide tables: give it room, scroll sideways only if still needed */
+.modal:has(#uc-run-modal) { width: min(1100px, 94vw); max-width: 94vw; }
+#uc-run-modal { overflow-x: auto; }
+#uc-run-modal td:last-child { min-width: 220px; }
+
+/* Update Center - one summary for every site and the server */
+.uc-sum-tools { display: flex; gap: 10px; align-items: center; padding: 8px 24px 0; }
+.uc-sum-tools .input { max-width: 340px; }
+.uc-sum-table { width: 100%; font-size: 12px; }
+.uc-sum-table td { vertical-align: top; }
+
+/* summary: WordPress / Server switch at the right end of the search row */
+.uc-sum-side { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-3, var(--text-2)); }
+.uc-sum-side .uc-side-l.on { color: var(--text); }
+.uc-sum-side input:disabled + .track { opacity: .5; cursor: not-allowed; }
+
+/* Options: the test-email button sits beside the address field */
+#view-updates .uc-email-row { display: flex; gap: 8px; align-items: center; }
+#view-updates .uc-email-row .input { flex: 1; min-width: 0; }
+#view-updates .uc-email-row .btn { flex: 0 0 auto; white-space: nowrap; }
+#view-updates .uc-relay { margin-top: 10px; }
+#view-updates .uc-relay summary { cursor: pointer; font-weight: 600; }
+#view-updates .uc-relay .field { margin-top: 8px; }
+#view-updates .uc-relay .row-gap { margin-top: 10px; }
+#view-updates .uc-stagger-hint { font-size: 11.5px; }
+
+/* summary: one row per site, its items stacked in the cells */
+.uc-sum-table td { white-space: normal; }
+.uc-sum-line { line-height: 1.55; margin-bottom: 3px; }
+.uc-sum-line .pill { font-size: 9.5px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
+.uc-sum-table .c-plugin, .uc-sum-table .c-server { min-width: 380px; width: 46%; }
+.uc-sum-table .c-theme { min-width: 220px; }
+.uc-sum-table .c-core, .uc-sum-table .c-wc_db { min-width: 150px; }
+.uc-sum-line { white-space: nowrap; }
+
+/* Available updates: plugin / theme / WordPress core lists (like WP Toolkit) and the bulk buttons above them */
+#uc-avail-out .uc-cr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+#uc-avail-out .uc-cr-tools[hidden], #uc-avail-out .uc-cr-pickbar[hidden], #uc-avail-out [hidden] { display: none; }
+#uc-avail-out .uc-cr-tools .btn:disabled { opacity: .45; cursor: not-allowed; }
+#uc-avail-out .uc-cr-tools .font-bold { margin-left: auto; }
+#uc-cr-items td { vertical-align: top; }
+#uc-cr-items .uc-it-pill { margin-top: 5px; }
+#uc-cr-items .uc-it-warn { margin-top: 5px; font-size: 12px; }
+#uc-cr-items .uc-it-sites { overflow-wrap: anywhere; font-size: 13px; line-height: 1.7; }
+#uc-cr-items .uc-it-sites a, #uc-cr-items .uc-it-warn a, #uc-cr-items .uc-it-act a { color: var(--accent); text-decoration: none; }
+#uc-cr-items .uc-it-sites a:hover, #uc-cr-items .uc-it-warn a:hover, #uc-cr-items .uc-it-act a:hover { text-decoration: underline; }
+#uc-cr-items .uc-it-act { white-space: nowrap; }
+.uc-ins { display: flex; flex-direction: column; gap: 10px; padding: 4px 22px 8px; }
+.uc-ins-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.uc-ins-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+.uc-ins-list:empty { display: none; }
+.uc-ins .ws-res { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+.uc-ins .ws-res > div:first-child { overflow-wrap: anywhere; }
+.uc-ins-chosen { display: flex; flex-wrap: wrap; gap: 6px; }
+.uc-ins-chosen .pill { text-transform: none; }
+.uc-ins-chosen a { color: inherit; text-decoration: underline; }
+.uc-ins-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 12px; max-height: 210px; overflow-y: auto; font-size: 13px; }
+
+/* the global table rule (one line, 260px, ellipsis) cut the site lists and the labels: these two tables wrap instead */
+#uc-cr-items tbody td, #uc-cr-table tbody td { white-space: normal; max-width: none; overflow: visible; text-overflow: clip; }
+#uc-cr-items .uc-it-sites { min-width: 220px; overflow-wrap: anywhere; }
+#uc-cr-table td[data-label="Plugins"], #uc-cr-table td[data-label="Themes"] { min-width: 230px; }
+#uc-cr-table .uc-cr-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 3px 0; }
+#uc-cr-table .pill, #uc-cr-items .pill { font-size: 9.5px; padding: 1px 7px; line-height: 1.55; letter-spacing: 0; white-space: nowrap; }
+/* phones: every row becomes a card, every cell says what it is */
+@media (max-width: 608px) {
+  #uc-cr-table thead, #uc-cr-items thead { display: none; }
+  #uc-cr-table, #uc-cr-table tbody, #uc-cr-table tr, #uc-cr-table td,
+  #uc-cr-items, #uc-cr-items tbody, #uc-cr-items tr, #uc-cr-items td { display: block; width: 100%; }
+  #uc-cr-table tbody tr, #uc-cr-items tbody tr { position: relative; padding: 10px 8px 10px 38px; border-bottom: 1px solid var(--border); }
+  #uc-cr-table tbody td, #uc-cr-items tbody td { border: 0; padding: 3px 0; min-width: 0; }
+  #uc-cr-table td.chk, #uc-cr-items td.chk { position: absolute; left: 10px; top: 12px; width: auto; padding: 0; }
+  #uc-cr-table td[data-label]::before, #uc-cr-items td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3, var(--text-2)); margin-bottom: 2px; }
+  #uc-cr-table td[data-label="Plugins"], #uc-cr-table td[data-label="Themes"] { min-width: 0; }
+  #uc-cr-table tr.empty-row, #uc-cr-items tr.empty-row { padding-left: 8px; }
+  #uc-avail-out .uc-cr-tools .btn { flex: 1 1 auto; }
+  #uc-avail-out .uc-cr-tools .font-bold { margin-left: 0; width: 100%; }
+}
+#uc-cr-items .uc-it-mark { font-weight: 600; white-space: nowrap; }
+#uc-cr-items .uc-it-mark.off { color: var(--warn); }
+#uc-cr-items .uc-it-mark.on { color: var(--ok); }
+
+/* weekday boxes + the Recurring switch (table rows and the reschedule popup) */
+.uc-days { align-items: center; }
+.uc-recur { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--text-2); }
+.uc-recur .switch { transform: scale(.8); transform-origin: left center; margin-right: -6px; }
+/* the reschedule popup: a grid that folds to one column, nothing pushed out on a phone */
+.modal-b.uc-m { max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.uc-m .field[hidden] { display: none; }
+.uc-m-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.uc-m-grid .field.full { grid-column: 1 / -1; }
+.uc-m .select, .uc-m .input { width: 100%; min-width: 0; }
+.uc-m-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 6px 14px; }
+.uc-m-opts .check { margin: 0; }
+/* Available updates header: buttons keep their size (the select shrinks instead), the row wraps on a phone */
+#uc-avail-out .uc-cr-head { flex-wrap: wrap; gap: 8px 12px; }
+#uc-avail-out .uc-cr-head .row-gap { flex-wrap: nowrap; align-items: center; min-width: 0; flex: 0 1 auto; }
+#uc-avail-out .uc-cr-head .btn { flex: 0 0 auto; }
+#uc-avail-out .uc-cr-head .select { flex: 0 1 250px; min-width: 0; width: auto; text-overflow: ellipsis; }
+#uc-avail-out .uc-cr-head .dd { flex: 0 1 250px; min-width: 0; width: auto; }
+
+/* server rows (when to run): the days column gets room, and on a phone every row becomes a card */
+#uc-server-table .uc-days-td { min-width: 250px; }
+@media (max-width: 608px) {
+  #uc-server-table thead { display: none; }
+  #uc-server-table, #uc-server-table tbody, #uc-server-table tr, #uc-server-table td { display: block; width: 100%; }
+  #uc-server-table tbody tr { position: relative; padding: 10px 8px 10px 38px; border-bottom: 1px solid var(--border); }
+  #uc-server-table tbody td { border: 0; padding: 4px 0; white-space: normal; max-width: none; overflow: visible; text-overflow: clip; }
+  #uc-server-table tbody td.uc-days-td { min-width: 0; }
+  #uc-server-table td.chk { position: absolute; left: 10px; top: 12px; width: auto; padding: 0; }
+  #uc-server-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3, var(--text-2)); margin-bottom: 2px; }
+  #uc-server-table tr.empty-row { padding-left: 8px; }
+}
+/* zips inside the reschedule popup */
+#modal-box .uc-files { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+#modal-box .uc-files:empty { display: none; }
+#modal-box .uc-file { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12px; }
+#modal-box .uc-file .nm { overflow-wrap: anywhere; min-width: 0; }
+#modal-box .uc-file.flagged { border-color: var(--danger); }
+#modal-box .uc-m-drop { padding: 12px 10px; gap: 4px; cursor: pointer; }
+#modal-box .uc-m-drop svg { width: 22px; height: 22px; }
+.uc-ins-up { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.uc-ins-up .bar { margin: 0; }
+.uc-ins-lib { display: flex; flex-direction: column; gap: 6px; }
+.uc-ins-lib:empty { display: none; }
+.uc-ins .uc-ins-lib .ws-res { font-size: 12px; }
+
+/* one site's plugins and themes popup */
+#uc-cr-table td.uc-cr-site { cursor: pointer; }
+#uc-cr-table td.uc-cr-site:hover b { color: var(--accent); text-decoration: underline; }
+.uc-sp { display: flex; flex-direction: column; gap: 10px; padding: 4px 22px 8px; }
+.uc-sp-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.uc-sp-tabs .btn.active { background: var(--accent); color: #fff; }
+.uc-sp-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.uc-sp-list { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; }
+.uc-sp-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+.uc-sp-nm { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.uc-sp-nm .uc-it-warn { margin-top: 6px; font-size: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.uc-sp-ctl { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-shrink: 0; width: 150px; font-size: 12px; }
+.uc-sp-state.on { color: var(--ok); font-weight: 600; }
+.uc-sp-state.off { color: var(--warn); font-weight: 600; }
+.uc-sp-none { padding: 14px 4px; }
+@media (max-width: 608px) { .uc-sp { padding: 4px 14px 8px; } .uc-sp-row { flex-direction: column; align-items: stretch; } .uc-sp-ctl { justify-content: space-between; } }
+.uc-sp-tabs .btn.active .muted { color: inherit; opacity: .85; }
+.uc-sp-state { width: 88px; text-align: right; white-space: nowrap; }
+.uc-sp-ctl.busy { opacity: .4; pointer-events: none; animation: uc-sp-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes uc-sp-pulse { from { opacity: .55; } to { opacity: .28; } }
+.uc-sp-del { flex-shrink: 0; }
+.uc-sp-trash { min-width: 32px; display: inline-flex; align-items: center; justify-content: center; color: var(--danger, #d23); }
+.uc-sp-trash:disabled { opacity: .35; }
+@media (max-width: 608px) { .uc-sp-row { display: grid; grid-template-columns: 1fr auto; } .uc-sp-nm { grid-column: 1 / -1; } }
