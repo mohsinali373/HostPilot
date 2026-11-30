@@ -165,7 +165,7 @@ class EngineTelemetryTests(unittest.TestCase):
                     proc = subprocess.Popen([sys.executable, "-u", "wp_media_scan.py", "--mode", "virus",
                                              "--content", str(content), "--report", str(report), "--domain", "example.test"],
                                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                            cwd=Path(__file__).parent)
+                                            cwd=Path(__file__).resolve().parent.parent)
                     lines = []
                     for line in proc.stdout:
                         lines.append(line)

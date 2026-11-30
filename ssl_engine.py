@@ -154,8 +154,11 @@ class SSLEngine:
         else:
             self.config = self.default_config()
 
-        if "whm_servers" not in self.config or not self.config["whm_servers"]:
-            curr_whm = self.config.get("whm_config", {})
+        # an old single-server config (whm_config) becomes the first server; a fresh install starts with none
+        curr_whm = self.config.get("whm_config", {}) or {}
+        if not self.config.get("whm_servers") and not (curr_whm.get("host") or "").strip():
+            self.config["whm_servers"] = []
+        elif not self.config.get("whm_servers"):
             self.config["whm_servers"] = [{
                 "id": "whm_1",
                 "name": f"Server 01 ({curr_whm.get('host', 'Default')})",

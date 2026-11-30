@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const ctx = vm.createContext({ console });
-vm.runInContext(fs.readFileSync("static/js/work_progress.js", "utf8"), ctx);
+vm.runInContext(fs.readFileSync(require("path").join(__dirname, "..", "static", "js", "work_progress.js"), "utf8"), ctx);
 
 test("site counts and legacy step estimates never become work percentages", () => {
   for (const p of [{ cur: 1, total: 100, pct: 1 }, { cur: 1, total: 1, pct: 100 }, {}]) {

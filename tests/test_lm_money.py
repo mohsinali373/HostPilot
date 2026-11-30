@@ -5,8 +5,8 @@ from datetime import datetime
 import rc_licences as lm
 import rc_spend
 import rc_store as st
-import test_license_manager as T
-from test_license_manager import Base, FakeClient
+from tests import test_license_manager as T
+from tests.test_license_manager import Base, FakeClient
 
 ROW = {"product": "litespeed", "ip": "203.0.113.10", "expires_on": "2026-12-14", "raw_expire": "2026/12/14", "bundle": ""}
 

@@ -14,7 +14,7 @@ from unittest.mock import patch
 import uc_runner
 import whm_fallback
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # the project root
 AGENT = os.path.join(HERE, "whm_offline_agent.py")
 
 FILES = {

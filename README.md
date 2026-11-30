@@ -31,10 +31,11 @@
 - [Screenshots](#screenshots)
 - [Tools](#tools)
 - [The dashboard](#the-dashboard)
-- [Quick start](#quick-start)
+- [Quick start](#quick-start) · [the database](#the-database--no-sql-file-needed)
 - [Connect Cloudflare](#connect-cloudflare)
 - [Connect a WHM / cPanel server](#connect-a-whm--cpanel-server)
 - [SSH access (migration, rebuild, updates, terminal)](#ssh-access-migration-rebuild-updates-terminal)
+- [License Manager — cheap cPanel, LiteSpeed, CloudLinux … licences (optional)](#license-manager--cheap-cpanel-litespeed-cloudlinux--licences-optional)
 - [Run it on a server](#run-it-on-a-server)
 - [Security](#security)
 - [Project layout](#project-layout)
@@ -159,6 +160,17 @@ Open <http://127.0.0.1:5005>, sign in, then add your accounts in **Settings & Lo
 
 > Forgot a password? `python create_admin.py --reset USERNAME` sets a new one.
 
+### The database — no SQL file needed
+
+HostPilot ships with **no data**: no users, servers, accounts or sample records. Everything is created on the first start.
+
+| Where it runs | Database | What you do |
+|---|---|---|
+| **Your PC (Windows / macOS / Linux)** | SQLite file `auth_local.sqlite` | Nothing — it is created automatically next to `web_app.py`. |
+| **A server with MySQL / MariaDB (e.g. WHM / cPanel)** | MySQL | In **cPanel → MySQL® Databases** create an empty database and a user with **All Privileges** on it. Copy `auth_db.example.json` to `auth_db.json` and fill in host, port, user, password and database name. The tables are created automatically on the first start. |
+
+Also created automatically: `config.json` (when you save your first Cloudflare account or WHM server) and `secret.key` (the encryption key for stored credentials — back it up).
+
 ## Connect Cloudflare
 
 HostPilot talks to the Cloudflare API v4. Each Cloudflare account you add needs an **API Token** (recommended); a **Global API Key** is optional and is only used as a fallback.
@@ -221,15 +233,42 @@ These tools also need **SSH as root with a key**: **WP Migration & Cleanup, WP R
 
 For **Migration** and **Transfer**, both the old and the new server need SSH set up; the tool's **Connect Servers** button opens the link between them.
 
-### License Manager (optional)
+## License Manager — cheap cPanel, LiteSpeed, CloudLinux … licences (optional)
 
-Uses the ResellerCenter API. Put your ResellerCenter token in **License Manager → Settings**. Skip it if you do not resell licences.
+The **License Manager** orders, renews, auto-renews and cancels server licences (cPanel, LiteSpeed, CloudLinux, Imunify360, Softaculous, JetBackup, DirectAdmin, Plesk, WHMCS and more) through the **RC Licensing / ResellerCenter** reseller API, keeps your balance, invoices and history, and reminds you before anything expires. With a reseller account the licences cost a fraction of the list price.
+
+### 1. Get a reseller account
+
+1. Go to **[License.Cheap](https://license.cheap/)** and join the **reseller program** (sign up, then ask for / choose a reseller account).
+2. Add balance (recharge) to the reseller account — orders and renewals are paid from it.
+3. You receive your **private reseller token**. It is also your login for the reseller panel at <https://panel.resellercenter.ir>. Keep it secret: anyone with the token can order on your balance.
+
+API reference: <https://docs.license.cheap/api.php> · install commands: <https://docs.license.cheap/>
+
+### 2. Connect it to HostPilot
+
+1. **Settings & Logs → License Manager → Settings → Reseller token**: paste the token, **Save token**, then **Test connection**.
+   The token is stored encrypted and is never shown again or sent to the browser.
+2. **Account status → Check now** shows your status, balance and level.
+3. Optional, in the same tab: expiry reminders, **automatic renewals** (days before expiry, a monthly spend cap), a low-balance warning, the name on invoices and alert emails.
+
+### 3. Order a licence and install it on the server
+
+1. **License Manager → Buy Licence**: pick the product, the **server IP** and the period. The cost comes off your balance.
+2. Install it on that server as **root over SSH** (not in the WHM terminal) with the command from **License Manager → Commands** (copy button), for example cPanel:
+
+   ```bash
+   bash <( curl https://mirror.resellercenter.ir/pre.sh ) cPanel; RcLicenseCP
+   ```
+
+   You can run it from HostPilot's **Server Terminal**. Softaculous, SitePad and FleetSSL come free with a cPanel licence on the same IP.
 
 ## Run it on a server
 
 - **Linux service:** `bash setup.sh` installs the requirements and starts the app; `bash restart.sh` restarts it. It listens on `127.0.0.1:5005` (change with `PORT` / `HOST`).
 - **Behind cPanel / Apache:** the included `.htaccess` proxies a (sub)domain to `127.0.0.1:5005` and blocks direct access to code and data files. `passenger_wsgi.py` is there for Passenger-based Python apps.
-- Put HTTPS in front of it (Cloudflare or Let's Encrypt) — it is a control panel for your servers.
+- Put HTTPS in front of it (Cloudflare or Let's Encrypt) — it is a control panel for your servers — and start it with `HTTPS_ONLY=1` so the sign-in cookie is only ever sent over HTTPS.
+- More people working at the same time? Raise the web threads with `THREADS=...` (default 256).
 
 ## Security
 
@@ -251,6 +290,7 @@ HostPilot/
 ├── secret_store.py         encryption of stored credentials (secret.key)
 ├── create_admin.py         first admin / password reset
 ├── *_engine.py             one engine per tool (Cloudflare, WHM, WordPress, transfers, updates …)
+├── tests/                  unit tests (made-up data only)
 ├── templates/
 │   ├── index.html          the dashboard shell (sidebar, top bar, all tool pages)
 │   ├── layout.html         how a tool page is laid out (hero → steps → outputs → dock)
@@ -266,9 +306,11 @@ HostPilot/
 
 ## Tests
 
+The tests live in `tests/` and use only made-up values (example domains and documentation IPs); they never touch a real server or your data.
+
 ```bash
-venv/bin/python -m unittest discover -p "test_*.py"     # 298 tests
-node test_work_progress.js
+venv/bin/python -m unittest discover -s tests -t .     # 298 tests
+node tests/test_work_progress.js
 ```
 
 ---
